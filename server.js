@@ -36,6 +36,13 @@ createServer((request, response) => {
     return;
   }
 
+  const publicBase = '/saymint-tma-preview';
+  if (pathname === publicBase || pathname === `${publicBase}/`) {
+    pathname = '/';
+  } else if (pathname.startsWith(`${publicBase}/`)) {
+    pathname = pathname.slice(publicBase.length);
+  }
+
   let target = resolve(root, `.${pathname}`);
   if (target !== root && !target.startsWith(`${root}${sep}`)) {
     response.writeHead(404);
