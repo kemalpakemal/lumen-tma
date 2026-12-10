@@ -1,0 +1,309 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Onboarding, type LearningGoal } from './components/Onboarding';
+import { TabBar, type AppTab } from './components/TabBar';
+import { LESSONS, type Lesson } from './data/lessons';
+import { CompletionScreen } from './screens/CompletionScreen';
+import { HomeScreen } from './screens/HomeScreen';
+import { LessonScreen } from './screens/LessonScreen';
+import { PartnersScreen } from './screens/PartnersScreen';
+import { ProgressScreen } from './screens/ProgressScreen';
+import type { LocalStats } from './types/progress';
+import { dateKey, GOAL_KEY, ONBOARDED_KEY, readStats, readStorage, saveStorage, STATS_KEY } from './utils/progress';
+
+type Screen = 'onboarding' | 'home' | 'lesson' | 'complete' | 'progress' | 'partners';
+
+const SPEECH_RECOGNITION = typeof window === 'undefined'
+  ? undefined
+  : window.SpeechRecognition ?? window.webkitSpeechRecognition;
+
+function phraseWordMatch(target: string, heard: string) {
+  const normalize = (text: string) => text.toLowerCase().replace(/’/g, "'").replace(/[^a-z' ]+/g, ' ').split(/\s+/).filter(Boolean);
+  const targetWords = normalize(target);
+  const heardWords = new Set(normalize(heard));
+  if (!targetWords.length) return 0;
+  return Math.round((targetWords.filter((word) => heardWords.has(word)).length / targetWords.length) * 100);
+}
+
+function playPhrase(text: string) {
+  if (!('speechSynthesis' in window)) return;
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  utterance.rate = 0.94;
+  const voices = synth.getVoices();
+  const voice = voices.find((item) => item.lang.toLowerCase() === 'en-us')
+    ?? voices.find((item) => item.lang.toLowerCase().startsWith('en-'));
+  if (voice) utterance.voice = voice;
+  synth.speak(utterance);
+}
+
+function App() {
+  const [telegram, setTelegram] = useState(() => window.Telegram?.WebApp);
+  useEffect(() => {
+    const updateTelegram = () => setTelegram(window.Telegram?.WebApp);
+    window.addEventListener('telegram-web-app-ready', updateTelegram);
+    updateTelegram();
+    return () => window.removeEventListener('telegram-web-app-ready', updateTelegram);
+  }, []);
+  const firstName = telegram?.initDataUnsafe?.user?.first_name ?? 'Друг';
+  const [screen, setScreen] = useState<Screen>(() => readStorage(ONBOARDED_KEY) === '1' ? 'home' : 'onboarding');
+  const [goal, setGoal] = useState<LearningGoal | null>(() => {
+    const saved = readStorage(GOAL_KEY);
+    return saved === 'travel' || saved === 'work' || saved === 'small_talk' ? saved : null;
+  });
+  const [editingGoal, setEditingGoal] = useState(false);
+  const [stats, setStats] = useState<LocalStats>(readStats);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [heard, setHeard] = useState<string | null>(null);
+  const [heardMatch, setHeardMatch] = useState<number | null>(null);
+  const [listening, setListening] = useState(false);
+  const [micMessage, setMicMessage] = useState<string | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const awardedAnswerRef = useRef(false);
+  const advanceLockRef = useRef(false);
+
+  const step = lesson?.steps[stepIndex];
+  const isCorrect = selected !== null && selected === step?.correctOption;
+  const progress = lesson ? Math.round(((stepIndex + 1) / lesson.steps.length) * 100) : 0;
+
+  useEffect(() => {
+    const applyTheme = () => {
+      document.documentElement.dataset.theme = telegram?.colorScheme ?? 'light';
+      const canvas = getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim();
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
+    };
+    applyTheme();
+    telegram?.ready();
+    telegram?.expand();
+    telegram?.onEvent?.('themeChanged', applyTheme);
+    return () => {
+      telegram?.offEvent?.('themeChanged', applyTheme);
+    };
+  }, [telegram]);
+
+  useEffect(() => {
+    saveStorage(STATS_KEY, JSON.stringify(stats));
+  }, [stats]);
+
+  useEffect(() => {
+    awardedAnswerRef.current = false;
+    advanceLockRef.current = false;
+    setHeard(null);
+    setHeardMatch(null);
+    setMicMessage(null);
+  }, [stepIndex, lesson?.id]);
+
+  useEffect(() => {
+    if (screen === 'lesson' && stepIndex > 0) telegram?.enableClosingConfirmation?.();
+    else telegram?.disableClosingConfirmation?.();
+    return () => telegram?.disableClosingConfirmation?.();
+  }, [screen, stepIndex, telegram]);
+
+  useEffect(() => {
+    if (screen !== 'lesson' && listening) recognitionRef.current?.stop();
+  }, [listening, screen]);
+
+  const startLesson = useCallback((lessonId: string) => {
+    const nextLesson = LESSONS.find((item) => item.id === lessonId);
+    if (!nextLesson) return;
+    awardedAnswerRef.current = false;
+    advanceLockRef.current = false;
+    setHeard(null);
+    setHeardMatch(null);
+    setMicMessage(null);
+    setLesson(nextLesson);
+    setStepIndex(0);
+    setSelected(null);
+    setScreen('lesson');
+  }, []);
+
+  const handleGoal = (selectedGoal: LearningGoal) => {
+    setGoal(selectedGoal);
+    saveStorage(ONBOARDED_KEY, '1');
+    saveStorage(GOAL_KEY, selectedGoal);
+    if (editingGoal) {
+      setEditingGoal(false);
+      setScreen('home');
+    } else {
+      startLesson(LESSONS[0].id);
+    }
+  };
+
+  const chooseAnswer = (option: string) => {
+    if (!step || selected === step.correctOption || selected === option) return;
+    setSelected(option);
+    if (option === step.correctOption && !awardedAnswerRef.current) {
+      awardedAnswerRef.current = true;
+      setStats((current) => ({ ...current, xp: current.xp + 25 }));
+      telegram?.HapticFeedback?.notificationOccurred('success');
+    } else if (option !== step.correctOption) {
+      telegram?.HapticFeedback?.notificationOccurred('error');
+    }
+  };
+
+  const handleNext = useCallback(() => {
+    if (!lesson || !step || !isCorrect || advanceLockRef.current) return;
+    advanceLockRef.current = true;
+    telegram?.HapticFeedback?.impactOccurred('light');
+    if (stepIndex + 1 < lesson.steps.length) {
+      setStepIndex((current) => current + 1);
+      setSelected(null);
+      return;
+    }
+
+    const today = new Date();
+    const todayString = dateKey(today);
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayString = dateKey(yesterday);
+    setStats((current) => {
+      const completedLessonIds = Array.from(new Set([...current.completedLessonIds, lesson.id]));
+      const completedDates = Array.from(new Set([...current.completedDates, todayString])).slice(-90);
+      if (current.lastCompletedDate === todayString) {
+        return { ...current, completedLessonIds, completedDates };
+      }
+      return {
+        ...current,
+        streak: current.lastCompletedDate === yesterdayString ? current.streak + 1 : 1,
+        lastCompletedDate: todayString,
+        completedLessonIds,
+        completedDates
+      };
+    });
+    setScreen('complete');
+  }, [isCorrect, lesson, step, stepIndex, telegram]);
+
+  useEffect(() => {
+    const mainButton = telegram?.MainButton;
+    if (!mainButton) return;
+    if (screen === 'lesson' && isCorrect) {
+      mainButton.setParams?.({
+        color: getComputedStyle(document.documentElement).getPropertyValue('--accent-success').trim(),
+        text_color: getComputedStyle(document.documentElement).getPropertyValue('--text-on-accent').trim()
+      });
+      mainButton.setText(stepIndex + 1 < (lesson?.steps.length ?? 0) ? 'Следующая реплика' : 'Завершить урок');
+      mainButton.show();
+      mainButton.onClick(handleNext);
+      return () => mainButton.offClick(handleNext);
+    }
+    mainButton.hide();
+    return () => mainButton.offClick(handleNext);
+  }, [handleNext, isCorrect, lesson?.steps.length, screen, stepIndex, telegram]);
+
+  useEffect(() => () => {
+    recognitionRef.current?.stop();
+    window.speechSynthesis?.cancel();
+  }, []);
+
+  const startListening = () => {
+    if (!SPEECH_RECOGNITION || !step || listening) return;
+    const recognition = new SPEECH_RECOGNITION();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript;
+      if (!transcript) return;
+      const match = phraseWordMatch(step.targetPhrase, transcript);
+      setHeard(transcript);
+      setHeardMatch(match);
+      setMicMessage(null);
+      telegram?.HapticFeedback?.notificationOccurred(match >= 70 ? 'success' : 'warning');
+    };
+    recognition.onerror = () => {
+      setMicMessage('Микрофон не открылся. Проверьте разрешение и попробуйте ещё раз.');
+      setListening(false);
+    };
+    recognition.onend = () => {
+      setListening(false);
+      recognitionRef.current = null;
+    };
+    setHeard(null);
+    setHeardMatch(null);
+    setMicMessage(null);
+    setListening(true);
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+    } catch {
+      setListening(false);
+      recognitionRef.current = null;
+      setMicMessage('Не получилось запустить микрофон. Можно продолжить по вариантам ответа.');
+    }
+  };
+
+  const toggleListening = () => {
+    if (listening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    startListening();
+  };
+
+  const navigate = (tab: AppTab) => {
+    if (tab === 'lesson') {
+      if (lesson) setScreen('lesson');
+      else startLesson(LESSONS[0].id);
+      return;
+    }
+    setScreen(tab);
+  };
+
+  if (screen === 'onboarding') {
+    return <Onboarding initialGoal={goal} onDone={handleGoal} />;
+  }
+
+  const selectedTab: AppTab = screen === 'complete' ? 'lesson' : screen;
+
+  return (
+    <div className="app-root">
+      <div className="app-container">
+        <main className="main-content">
+          {screen === 'home' && (
+            <HomeScreen
+              firstName={firstName}
+              stats={stats}
+              onStartLesson={startLesson}
+              onOpenProgress={() => setScreen('progress')}
+              onOpenGoal={() => {
+                setEditingGoal(true);
+                setScreen('onboarding');
+              }}
+            />
+          )}
+          {screen === 'lesson' && lesson && step && (
+            <LessonScreen
+              lesson={lesson}
+              step={step}
+              stepIndex={stepIndex}
+              selected={selected}
+              isCorrect={isCorrect}
+              progress={progress}
+              listening={listening}
+              speechSynthesisAvailable={'speechSynthesis' in window}
+              speechRecognitionAvailable={Boolean(SPEECH_RECOGNITION)}
+              heard={heard}
+              heardMatch={heardMatch}
+              micMessage={micMessage}
+              showWebButton={!telegram?.MainButton}
+              onChoose={chooseAnswer}
+              onNext={handleNext}
+              onBack={() => setScreen('home')}
+              onPlay={() => playPhrase(step.targetPhrase)}
+              onToggleListening={toggleListening}
+            />
+          )}
+          {screen === 'complete' && <CompletionScreen stats={stats} onHome={() => setScreen('home')} />}
+          {screen === 'progress' && <ProgressScreen stats={stats} />}
+          {screen === 'partners' && <PartnersScreen />}
+        </main>
+        {screen !== 'lesson' && <TabBar selected={selectedTab} onSelect={navigate} />}
+      </div>
+    </div>
+  );
+}
+
+export default App;

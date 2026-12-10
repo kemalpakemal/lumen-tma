@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "game-ui-ux": {
+      "commit": "38c4a0267b7fc7e454a53186992ba30d209f04ac",
+      "computedHash": "8c45b9607f5ce39f72171bee18b8ce6de73849e6e69dd96e6e4aa4975aded93f",
+      "skillPath": "skills/disciplines/game-ui-ux/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "penpot-uiux-design": {
+      "commit": "fd7ed59cc7f06e827716d93460fd830fab64a4ac",
+      "computedHash": "b8a123307ec3fcb06f3a40d1d837ef6687d40b2c47b9123a397aec5addb5c863",
+      "skillPath": "skills/penpot-uiux-design/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "telegram-mini-app": {
+      "commit": "0cf6ea516410b588370dc9c2b85d4378483d7248",
+      "computedHash": "aa160f52753f253638065150001f5d1bfdd3e7f249487842d111427b52ded85b",
+      "skillPath": "skills/telegram-mini-app/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "ui-design": {
+      "commit": "bb66c42c14385784d196b8b5c833946f082957f0",
+      "computedHash": "47a23ab296c9205db01e23a9e4a476a500425bf49da54878b5f8f2852a44f8a9",
+      "skillPath": "skills/ui-design/SKILL.md",
+      "source": "uxpilot-ai/frontend-design-skill",
+      "sourceType": "github"
+    },
+    "ui-ux-designer": {
+      "commit": "0cf6ea516410b588370dc9c2b85d4378483d7248",
+      "computedHash": "1b30bd6d4abd780d37c4b2b072bd43cbe0d8d87ce5c94a7700986edebcd49e0b",
+      "skillPath": "skills/ui-ux-designer/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "95b29e8302d486bb41278b3e0d3602637d7e059a",
+      "computedHash": "5f678a8c5dc6cd73668cb1b69631dd0fd5b3d34570019d835bc60315f128ecaf",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

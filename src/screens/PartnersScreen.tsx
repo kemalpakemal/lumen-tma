@@ -1,0 +1,58 @@
+import { useState } from 'react';
+
+const PARTNERS = [
+  { name: 'Emma', country: 'Великобритания', level: 'B1', language: 'Английский', topic: 'Путешествия и кофе', initials: 'E' },
+  { name: 'Luca', country: 'Италия', level: 'A2', language: 'Английский', topic: 'Музыка и кино', initials: 'L' },
+  { name: 'Mila', country: 'Германия', level: 'B1', language: 'Английский', topic: 'Повседневная жизнь', initials: 'M' }
+];
+
+type PartnerFilter = 'Все' | 'Путешествия' | 'A2–B1';
+const FILTERS: PartnerFilter[] = ['Все', 'Путешествия', 'A2–B1'];
+
+export function PartnersScreen() {
+  const [notice, setNotice] = useState<string | null>(null);
+  const [filter, setFilter] = useState<PartnerFilter>('Все');
+  const visiblePartners = PARTNERS.filter((partner) => {
+    if (filter === 'Путешествия') return partner.topic.toLowerCase().includes('путешествия');
+    if (filter === 'A2–B1') return partner.level === 'A2' || partner.level === 'B1';
+    return true;
+  });
+
+  return (
+    <section className="partners-screen" aria-labelledby="partners-title">
+      <header className="page-heading">
+        <p className="eyebrow">Разговорная практика</p>
+        <h1 id="partners-title">Найдите собеседника</h1>
+        <p>Небольшой разговор помогает быстрее освоиться с новым языком.</p>
+      </header>
+
+      <div className="partner-filter" role="group" aria-label="Фильтры собеседников">
+        {FILTERS.map((item) => (
+          <button className={`filter-chip${filter === item ? ' filter-chip--selected' : ''}`} type="button" aria-pressed={filter === item} key={item} onClick={() => setFilter(item)}>
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <p className="partner-caption">Примеры профилей</p>
+      <ul className="partner-list">
+        {visiblePartners.map((partner) => (
+          <li className="partner-card surface" key={partner.name}>
+            <div className="partner-card__main">
+              <div className="partner-avatar" aria-hidden="true">{partner.initials}</div>
+              <div className="partner-card__info">
+                <div className="partner-card__name-row"><h2>{partner.name}</h2><span className="partner-level">{partner.level}</span></div>
+                <p className="partner-card__country">{partner.country} <span aria-hidden="true">·</span> {partner.language}</p>
+                <p className="partner-card__topic">Интересы: {partner.topic}</p>
+              </div>
+            </div>
+            <button className="button button--primary partner-card__action" type="button" onClick={() => setNotice(`Чат с ${partner.name} скоро откроется.`)}>
+              Начать чат
+            </button>
+          </li>
+        ))}
+      </ul>
+      {notice && <p className="partner-notice" role="status" aria-live="polite">{notice}</p>}
+    </section>
+  );
+}

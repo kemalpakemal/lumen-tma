@@ -1,0 +1,131 @@
+import type { Lesson, LessonStep } from '../data/lessons';
+import { Icon } from '../components/Icon';
+import { russianMinuteCount } from '../utils/progress';
+
+interface LessonScreenProps {
+  lesson: Lesson;
+  step: LessonStep;
+  stepIndex: number;
+  selected: string | null;
+  isCorrect: boolean;
+  progress: number;
+  listening: boolean;
+  speechSynthesisAvailable: boolean;
+  speechRecognitionAvailable: boolean;
+  heard: string | null;
+  heardMatch: number | null;
+  micMessage: string | null;
+  showWebButton: boolean;
+  onChoose: (option: string) => void;
+  onNext: () => void;
+  onBack: () => void;
+  onPlay: () => void;
+  onToggleListening: () => void;
+}
+
+export function LessonScreen({
+  lesson,
+  step,
+  stepIndex,
+  selected,
+  isCorrect,
+  progress,
+  listening,
+  speechSynthesisAvailable,
+  speechRecognitionAvailable,
+  heard,
+  heardMatch,
+  micMessage,
+  showWebButton,
+  onChoose,
+  onNext,
+  onBack,
+  onPlay,
+  onToggleListening
+}: LessonScreenProps) {
+  return (
+    <section className="lesson-screen" aria-labelledby="lesson-title">
+      <header className="lesson-topbar">
+        <button className="icon-button" type="button" onClick={onBack} aria-label="Вернуться на главную">
+          <Icon name="arrow-left" />
+        </button>
+        <div className="lesson-topbar__progress">
+          <span className="lesson-topbar__title">{lesson.title}</span>
+          <progress className="lesson-progress" value={progress} max="100" aria-label={`Прогресс урока: ${progress}%`} />
+        </div>
+        <span className="heart-indicator" aria-label="Три попытки">3 попытки</span>
+      </header>
+
+      <div className="lesson-meta-row">
+        <span>{lesson.level}</span><span>{russianMinuteCount(lesson.durationSec)}</span>
+        <span className="lesson-meta-row__step">Шаг {stepIndex + 1} из {lesson.steps.length}</span>
+      </div>
+
+      <div className="lesson-companion">
+        <span className="lesson-speaker" aria-hidden="true">{step.speaker.trim().slice(0, 1).toLocaleUpperCase()}</span>
+        <span>{step.speaker}</span>
+      </div>
+      <div className="lesson-prompt">
+        <p className="eyebrow">Ваша реплика</p>
+        <h1 id="lesson-title">{step.promptRu}</h1>
+      </div>
+
+      {/* WCAG 2.2 AA: native radios in a fieldset expose the group label and support arrow-key selection. */}
+      <fieldset className="answer-list">
+        <legend>Выберите естественный ответ</legend>
+        {step.options.map((option, index) => {
+          const isSelected = selected === option;
+          const isOptionCorrect = option === step.correctOption;
+          const stateClass = isSelected ? (isOptionCorrect ? ' answer--correct' : ' answer--incorrect') : '';
+          return (
+            <label className={`answer${stateClass}`} key={option}>
+              <input
+                type="radio"
+                name={`answer-${step.id}`}
+                value={option}
+                checked={isSelected}
+                onChange={() => onChoose(option)}
+              />
+              <span className="answer__index" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
+              <span>{option}</span>
+            </label>
+          );
+        })}
+      </fieldset>
+
+      <section className="voice-practice" aria-labelledby="voice-practice-title">
+        <h2 className="voice-practice__label" id="voice-practice-title">Попробуйте произнести</h2>
+        <div className="voice-practice__actions">
+          {speechSynthesisAvailable && (
+            <button className="utility-button" type="button" onClick={onPlay}>
+              <Icon name="volume" /> Слушать пример
+            </button>
+          )}
+          {speechRecognitionAvailable && (
+            <button className={`utility-button${listening ? ' utility-button--active' : ''}`} type="button" onClick={onToggleListening} aria-pressed={listening}>
+              <Icon name="mic" /> {listening ? 'Остановить запись' : 'Сказать вслух'}
+            </button>
+          )}
+        </div>
+        {!speechRecognitionAvailable && <p className="voice-practice__note">Распознавание голоса здесь недоступно. Можно продолжить по вариантам ответа.</p>}
+        {heard && <p className="voice-result" aria-live="polite">Вы сказали: “{heard}” <span>Совпало слов: {heardMatch}%</span></p>}
+        {micMessage && <p className="voice-error" role="status">{micMessage}</p>}
+      </section>
+
+      {/* WCAG 2.2 AA, 4.1.3: announce answer feedback without moving focus from the selected option. */}
+      {selected && (
+        <div className={`answer-feedback${isCorrect ? ' answer-feedback--success' : ' answer-feedback--support'}`} role="status" aria-live="polite" aria-atomic="true">
+          <p className="answer-feedback__title">{isCorrect ? 'Да, звучит естественно.' : 'Попробуйте ещё раз.'}</p>
+          <p>{step.tipRu}</p>
+        </div>
+      )}
+
+      {isCorrect && showWebButton && (
+        <button className="button button--primary button--wide lesson-next" type="button" onClick={onNext}>
+          {stepIndex + 1 < lesson.steps.length ? 'Следующая реплика' : 'Завершить урок'}
+          <Icon name="arrow-right" />
+        </button>
+      )}
+    </section>
+  );
+}

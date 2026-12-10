@@ -1,0 +1,76 @@
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-canvas: #F4F5F7;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F0F1F4;
+  --bg-tip: #F0F1F8;
+  --bg-option-correct: #EEF3F0;
+  --bg-option-error: #F8EEEE;
+
+  --text-primary: #20232B;
+  --text-secondary: #616775;
+  --text-tertiary: #858A96;
+  --text-on-accent: #FFFFFF;
+  --text-on-error: #FFFFFF;
+  --text-on-success-hover: #FFFFFF;
+
+  --accent-success: #586381;
+  --accent-success-ink: #46516F;
+  --accent-success-hover: #424C68;
+  --accent-success-glow: rgba(88, 99, 129, 0.16);
+  --accent-dopamine: #8A826F;
+  --accent-dopamine-ink: #625B4C;
+  --accent-dopamine-glow: rgba(138, 130, 111, 0.14);
+  --bg-amber-soft: #F1F0EC;
+  --border-amber: rgba(138, 130, 111, 0.22);
+  --accent-heart: #B67981;
+  --bg-partner-avatar: #EFF0F7;
+  --text-partner-avatar: #4F5B7A;
+  --accent-mentor: #7480A0;
+  --accent-mentor-ink: #4B5675;
+  --accent-soft-error: #BC737B;
+  --accent-soft-error-ink: #A45C66;
+
+  --border-subtle: #E5E6EA;
+  --shadow-card: 0 8px 26px rgba(34, 39, 51, 0.045);
+  --glass-surface: rgba(250, 250, 252, 0.9);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-canvas: #17191F;
+  --bg-card: #22252D;
+  --bg-subtle: #2A2D36;
+  --bg-tip: #2B2F3B;
+  --bg-option-correct: #27322E;
+  --bg-option-error: #3A292D;
+
+  --text-primary: #F2F3F6;
+  --text-secondary: #C2C5CE;
+  --text-tertiary: #989DA8;
+  --text-on-accent: #FFFFFF;
+  --text-on-error: #FFFFFF;
+  --text-on-success-hover: #FFFFFF;
+
+  --accent-success: #929DBA;
+  --accent-success-ink: #B6C0DA;
+  --accent-success-hover: #A7B1CC;
+  --accent-success-glow: rgba(146, 157, 186, 0.18);
+  --accent-dopamine: #B1A991;
+  --accent-dopamine-ink: #D0C8B2;
+  --accent-dopamine-glow: rgba(177, 169, 145, 0.16);
+  --bg-amber-soft: #302F2B;
+  --border-amber: rgba(177, 169, 145, 0.22);
+  --accent-heart: #D19AA0;
+  --bg-partner-avatar: #343747;
+  --text-partner-avatar: #D0D5E6;
+  --accent-mentor: #A5B0CF;
+  --accent-mentor-ink: #BAC4DF;
+  --accent-soft-error: #D9929A;
+  --accent-soft-error-ink: #E7A8AF;
+
+  --border-subtle: rgba(233, 235, 241, 0.12);
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.22);
+  --glass-surface: rgba(34, 37, 45, 0.9);
+}
