@@ -36,7 +36,7 @@ createServer((request, response) => {
     return;
   }
 
-  const publicBase = '/saymint-tma-preview';
+  const publicBase = '/lumen-tma-preview';
   if (pathname === publicBase || pathname === `${publicBase}/`) {
     pathname = '/';
   } else if (pathname.startsWith(`${publicBase}/`)) {
@@ -70,5 +70,5 @@ createServer((request, response) => {
   }
   createReadStream(target).pipe(response);
 }).listen(port, '0.0.0.0', () => {
-  console.log(`SayMint serving on port ${port}`);
+  console.log(`Lumen serving on port ${port}`);
 });

@@ -28,7 +28,7 @@ export const LESSONS: Lesson[] = [
       {
         id: 'coffee-order',
         speaker: 'Бариста',
-        promptRu: 'Попросите средний овсяный латте с собой и уточните, чтобы его приготовили не слишком горячим.',
+        promptRu: 'Попроси средний овсяный латте с собой и уточни, чтобы его приготовили не слишком горячим.',
         targetPhrase: 'I’d love a medium oat latte to go, please — not too hot.',
         options: [
           'I’d love a medium oat latte to go, please — not too hot.',
@@ -36,12 +36,12 @@ export const LESSONS: Lesson[] = [
           'I am wanting one medium oat latte for walking.'
         ],
         correctOption: 'I’d love a medium oat latte to go, please — not too hot.',
-        tipRu: 'Начните с “I’d love”, назовите размер и напиток, затем добавьте “to go”. Так просьба звучит естественно и дружелюбно.'
+        tipRu: 'Начни с “I’d love”, назови размер и напиток, затем добавь “to go”. Так просьба звучит естественно и дружелюбно.'
       },
       {
         id: 'coffee-payment',
         speaker: 'Бариста',
-        promptRu: 'Уточните, можно ли оплатить картой или телефоном в одно касание.',
+        promptRu: 'Уточни, можно ли оплатить картой или телефоном в одно касание.',
         targetPhrase: 'Do you take tap-to-pay here?',
         options: [
           'Do you take tap-to-pay here?',
@@ -49,7 +49,7 @@ export const LESSONS: Lesson[] = [
           'Is payment card existing here?'
         ],
         correctOption: 'Do you take tap-to-pay here?',
-        tipRu: 'Короткий вопрос “Do you take…?” обычно используют, когда уточняют, принимают ли здесь нужный способ оплаты.'
+        tipRu: 'Короткий вопрос “Do you take…?” поможет узнать, принимают ли здесь нужный способ оплаты.'
       }
     ]
   },
@@ -63,7 +63,7 @@ export const LESSONS: Lesson[] = [
       {
         id: 'hotel-luggage',
         speaker: 'Администратор',
-        promptRu: 'Номер ещё убирают. Спросите, можно ли оставить чемоданы или заселиться пораньше.',
+        promptRu: 'Номер ещё убирают. Спроси, можно ли оставить чемоданы или заселиться пораньше.',
         targetPhrase: 'Could we leave our bags here until check-in, or is an early room available?',
         options: [
           'Could we leave our bags here until check-in, or is an early room available?',
@@ -71,7 +71,7 @@ export const LESSONS: Lesson[] = [
           'Is possible leave luggage or give key early?'
         ],
         correctOption: 'Could we leave our bags here until check-in, or is an early room available?',
-        tipRu: '“Could we…?” помогает вежливо спросить на ресепшене. Можно объединить просьбу о багаже и вопрос о раннем заселении.'
+        tipRu: '“Could we…?” поможет вежливо спросить на ресепшене. Можно объединить просьбу о багаже и вопрос о раннем заселении.'
       }
     ]
   }

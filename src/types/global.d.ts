@@ -9,6 +9,13 @@ interface TelegramMainButton {
   setParams?(params: { color?: string; text_color?: string }): void;
 }
 
+interface TelegramBackButton {
+  show(): void;
+  hide(): void;
+  onClick(callback: () => void): void;
+  offClick(callback: () => void): void;
+}
+
 interface TelegramWebApp {
   ready(): void;
   expand(): void;
@@ -20,9 +27,14 @@ interface TelegramWebApp {
   };
   onEvent?(eventName: string, callback: () => void): void;
   offEvent?(eventName: string, callback: () => void): void;
+  setBottomBarColor?(color: string): void;
   enableClosingConfirmation?(): void;
   disableClosingConfirmation?(): void;
+  enableVerticalSwipes?(): void;
+  disableVerticalSwipes?(): void;
+  BackButton?: TelegramBackButton;
   MainButton?: TelegramMainButton;
+  BottomButton?: TelegramMainButton;
   HapticFeedback?: {
     notificationOccurred(type: 'error' | 'success' | 'warning'): void;
     impactOccurred(style: 'light' | 'medium' | 'heavy'): void;

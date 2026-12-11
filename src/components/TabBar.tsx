@@ -1,7 +1,7 @@
 export type AppTab = 'home' | 'lesson' | 'progress' | 'partners';
 
 const TABS: { id: AppTab; label: string }[] = [
-  { id: 'home', label: 'Главная' },
+  { id: 'home', label: 'Путь' },
   { id: 'lesson', label: 'Практика' },
   { id: 'progress', label: 'Прогресс' },
   { id: 'partners', label: 'Люди' }

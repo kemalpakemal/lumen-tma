@@ -4,4 +4,5 @@ export interface LocalStats {
   lastCompletedDate: string | null;
   completedLessonIds: string[];
   completedDates: string[];
+  dailyMinutesByDate: Record<string, number>;
 }

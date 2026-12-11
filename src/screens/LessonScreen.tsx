@@ -16,6 +16,7 @@ interface LessonScreenProps {
   heardMatch: number | null;
   micMessage: string | null;
   showWebButton: boolean;
+  showWebBackButton: boolean;
   onChoose: (option: string) => void;
   onNext: () => void;
   onBack: () => void;
@@ -37,6 +38,7 @@ export function LessonScreen({
   heardMatch,
   micMessage,
   showWebButton,
+  showWebBackButton,
   onChoose,
   onNext,
   onBack,
@@ -44,11 +46,13 @@ export function LessonScreen({
   onToggleListening
 }: LessonScreenProps) {
   return (
-    <section className="lesson-screen" aria-labelledby="lesson-title">
+    <section className="lesson-screen lesson-screen--focus" aria-labelledby="lesson-title">
       <header className="lesson-topbar">
-        <button className="icon-button" type="button" onClick={onBack} aria-label="Вернуться на главную">
-          <Icon name="arrow-left" />
-        </button>
+        {showWebBackButton && (
+          <button className="icon-button" type="button" onClick={onBack} aria-label="Вернуться на путь">
+            <Icon name="arrow-left" />
+          </button>
+        )}
         <div className="lesson-topbar__progress">
           <span className="lesson-topbar__title">{lesson.title}</span>
           <progress className="lesson-progress" value={progress} max="100" aria-label={`Прогресс урока: ${progress}%`} />
@@ -66,13 +70,13 @@ export function LessonScreen({
         <span>{step.speaker}</span>
       </div>
       <div className="lesson-prompt">
-        <p className="eyebrow">Ваша реплика</p>
+        <p className="eyebrow">Твоя реплика</p>
         <h1 id="lesson-title">{step.promptRu}</h1>
       </div>
 
       {/* WCAG 2.2 AA: native radios in a fieldset expose the group label and support arrow-key selection. */}
       <fieldset className="answer-list">
-        <legend>Выберите естественный ответ</legend>
+        <legend>Как ответить?</legend>
         {step.options.map((option, index) => {
           const isSelected = selected === option;
           const isOptionCorrect = option === step.correctOption;
@@ -94,7 +98,7 @@ export function LessonScreen({
       </fieldset>
 
       <section className="voice-practice" aria-labelledby="voice-practice-title">
-        <h2 className="voice-practice__label" id="voice-practice-title">Попробуйте произнести</h2>
+        <h2 className="voice-practice__label" id="voice-practice-title">Попробуй произнести</h2>
         <div className="voice-practice__actions">
           {speechSynthesisAvailable && (
             <button className="utility-button" type="button" onClick={onPlay}>
