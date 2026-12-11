@@ -1,4 +1,5 @@
 import type { Lesson, LessonStep } from '../data/lessons';
+import { Button as TelegramButton } from '@telegram-apps/telegram-ui';
 import { Icon } from '../components/Icon';
 import { russianMinuteCount } from '../utils/progress';
 
@@ -125,10 +126,9 @@ export function LessonScreen({
       )}
 
       {isCorrect && showWebButton && (
-        <button className="button button--primary button--wide lesson-next" type="button" onClick={onNext}>
+        <TelegramButton className="button button--primary button--wide lesson-next" mode="filled" size="l" type="button" after={<Icon name="arrow-right" />} onClick={onNext}>
           {stepIndex + 1 < lesson.steps.length ? 'Следующая реплика' : 'Завершить урок'}
-          <Icon name="arrow-right" />
-        </button>
+        </TelegramButton>
       )}
     </section>
   );

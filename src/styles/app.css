@@ -2096,7 +2096,10 @@ html {
 /* First-pass screen system: onboarding, learning path, and active lesson. */
 .onboarding--flow {
   align-items: stretch;
-  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  padding-top: calc(max(24px, env(safe-area-inset-top), var(--telegram-safe-area-top, 0px)) + var(--telegram-content-safe-area-top, 0px));
+  padding-right: calc(max(16px, env(safe-area-inset-right), var(--telegram-safe-area-right, 0px)) + var(--telegram-content-safe-area-right, 0px));
+  padding-bottom: calc(max(24px, env(safe-area-inset-bottom), var(--telegram-safe-area-bottom, 0px)) + var(--telegram-content-safe-area-bottom, 0px));
+  padding-left: calc(max(16px, env(safe-area-inset-left), var(--telegram-safe-area-left, 0px)) + var(--telegram-content-safe-area-left, 0px));
   background:
     radial-gradient(ellipse at 100% 0%, rgba(88, 86, 214, 0.08), transparent 38%),
     var(--bg-canvas);
@@ -2105,7 +2108,7 @@ html {
 .onboarding--flow .onboarding__shell {
   display: flex;
   width: min(100%, 440px);
-  min-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)));
+  min-height: calc(var(--tg-viewport-stable-height, 100dvh) - max(24px, env(safe-area-inset-top), var(--telegram-safe-area-top, 0px)) - var(--telegram-content-safe-area-top, 0px) - max(24px, env(safe-area-inset-bottom), var(--telegram-safe-area-bottom, 0px)) - var(--telegram-content-safe-area-bottom, 0px));
   flex-direction: column;
   margin: 0 auto;
 }

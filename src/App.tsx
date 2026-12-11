@@ -93,14 +93,29 @@ function App() {
       document.documentElement.dataset.theme = telegram?.colorScheme ?? 'light';
       const canvas = getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim();
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
+      telegram?.setHeaderColor?.(canvas);
+      telegram?.setBackgroundColor?.(canvas);
       telegram?.setBottomBarColor?.(canvas);
     };
+    const applySafeArea = () => {
+      const safe = telegram?.safeAreaInset;
+      const content = telegram?.contentSafeAreaInset;
+      for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+        document.documentElement.style.setProperty(`--telegram-safe-area-${side}`, `${safe?.[side] ?? 0}px`);
+        document.documentElement.style.setProperty(`--telegram-content-safe-area-${side}`, `${content?.[side] ?? 0}px`);
+      }
+    };
     applyTheme();
+    applySafeArea();
     telegram?.ready();
     telegram?.expand();
     telegram?.onEvent?.('themeChanged', applyTheme);
+    telegram?.onEvent?.('safeAreaChanged', applySafeArea);
+    telegram?.onEvent?.('contentSafeAreaChanged', applySafeArea);
     return () => {
       telegram?.offEvent?.('themeChanged', applyTheme);
+      telegram?.offEvent?.('safeAreaChanged', applySafeArea);
+      telegram?.offEvent?.('contentSafeAreaChanged', applySafeArea);
     };
   }, [telegram]);
 

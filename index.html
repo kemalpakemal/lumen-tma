@@ -3,21 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#F5F5F7" />
+    <meta name="theme-color" content="#F5F2F8" />
     <meta name="description" content="Короткая разговорная практика английского каждый день." />
     <title>Lumen — разговорная практика английского</title>
+    <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
   </head>
   <body>
     <div id="root"></div>
-    <script>
-      if (!['localhost', '127.0.0.1'].includes(window.location.hostname)) {
-        const telegramScript = document.createElement('script');
-        telegramScript.src = 'https://telegram.org/js/telegram-web-app.js?62';
-        telegramScript.async = true;
-        telegramScript.onload = () => window.dispatchEvent(new Event('telegram-web-app-ready'));
-        document.head.append(telegramScript);
-      }
-    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

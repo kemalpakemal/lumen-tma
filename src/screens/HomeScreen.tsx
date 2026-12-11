@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { Button as TelegramButton } from '@telegram-apps/telegram-ui';
 import { Icon } from '../components/Icon';
 import { LESSONS } from '../data/lessons';
 import type { DailyGoalMinutes } from '../components/Onboarding';
@@ -81,12 +82,16 @@ export function HomeScreen({ firstName, stats, dailyGoalMinutes, onStartLesson, 
           <span className="today-card__tag">Сегодняшний урок</span>
           <span className="today-card__duration">{russianMinuteCount(coffee.durationSec)}</span>
         </div>
+        <div className="today-card__art" aria-hidden="true">
+          <span className="today-card__art-label">BERLIN · 01</span>
+          <strong>Could I get<span> a flat white?</span></strong>
+          <span className="today-card__art-bars"><i /><i /><i /></span>
+        </div>
         <h2 id="today-title">Кофе в Берлине</h2>
         <p>Закажи напиток и уточни способ оплаты — две короткие реплики.</p>
-        <button className="button button--primary" type="button" onClick={() => onStartLesson(coffee.id)}>
+        <TelegramButton className="button button--primary" mode="filled" size="l" type="button" after={<Icon name="arrow-right" />} onClick={() => onStartLesson(coffee.id)}>
           {coffeeDone ? 'Повторить диалог' : 'Начать диалог'}
-          <Icon name="arrow-right" />
-        </button>
+        </TelegramButton>
       </section>
 
       <section className="lesson-path" aria-labelledby="path-title">

@@ -1,55 +1,50 @@
-# Lumen visual direction — steps 1–2
+# Lumen — unified Mini App visual direction
 
-## 1. Emotion map
+## Reference synthesis
 
-| Journey stage | Desired emotion | Color direction | Why it fits |
+The interface combines the shared ideas across both Pinterest search pages and all nine individual pins. It does not reproduce any one image or screen.
+
+- **Content first:** large readable learning prompts, short lesson summaries, clear next actions, and progress numbers that can be understood at a glance.
+- **Light, tactile canvas:** a soft lilac off-white foundation with white raised surfaces and small warm gradients.
+- **Expressive contrast:** deep plum lesson and streak panels hold the focus; lavender, mint, coral, and amber are reserved for distinct progress, social, and reward signals.
+- **Modular game progress:** a vertical route, daily completion ring, weekly calendar, XP track, and earned badges keep progress visible without adding a mascot or emoji UI.
+- **Visual lesson card:** the featured lesson reads like a compact media cover, with the phrase being learned as its own high contrast content.
+- **Human partner cards:** restrained pastel avatar tiles and simple topic chips add variety without flag emoji or stock faces.
+- **Stable navigation:** the four labeled destinations keep their place at the bottom while the content area scrolls independently.
+
+## Token roles
+
+| Role | Light | Dark | Use |
 | --- | --- | --- | --- |
-| Onboarding | Curiosity and safety | Soft neutral canvas with indigo | Indigo gives the plan a clear identity while the quiet background keeps setup low pressure. |
-| Lesson | Calm focus | Neutral surfaces; indigo for the current step | Keeps attention on the sentence and answer choices instead of decorative color. |
-| Correct answer | Reward and a brief lift | Mint success, with a small gold accent for earned XP | Green confirms progress; gold marks the reward. A short celebration ends quickly so the lesson stays focused. |
-| Incorrect answer | Support without shame | Warm tinted surface with readable red-brown text | The error is clear, but the screen does not turn red and the message can lead with a hint. |
-| Streak at risk | Gentle urgency and forgiveness | Amber | Warm amber signals a time-sensitive choice without borrowing the visual language of danger. Pair it with a recovery option. |
-| Practice with people | Warmth and trust | Coral-rose as a secondary social accent | Adds a human tone to partner and tutor surfaces while the main action stays consistent. |
-| Payment | Calm confidence | Neutral comparison surfaces and one indigo action | Gives plan details room to breathe and avoids pressure, false timers, or a competing reward color. |
+| Canvas | `#F5F2F8` | `#14111A` | Screen background |
+| Raised surface | `#FFFFFF` | `#211D29` | Cards and answer choices |
+| Primary action | `#6848D5` | `#8C72F4` | Main CTA, active navigation, focus |
+| Progress | `#36B892` | `#36B892` | Completion ring, correct answer, finished route nodes |
+| Reward | `#F4B94F` | `#F4B94F` | Streak marker and reward details |
+| Social | `#EF8374` | `#EF8374` | Partner topics and profile accents |
+| Main text | `#241D32` | `#F7F3FB` | Headings and answer copy |
+| Supporting text | `#686377` | `#C0B9CA` | Descriptions and metadata |
 
-## 2. Palette and usage
+## Telegram-specific behavior
 
-The active direction is **Indigo + Mint + Amber**. Keep the 60/30/10 balance: neutral canvas and whitespace first, raised surfaces second, accents last. Use one saturated accent for the main action or state on a screen. Color always appears with a label, shape, icon, or position cue.
+- The Telegram Web App script loads in the document head before React and `TelegramUI` so appearance and platform are available on first render.
+- `TelegramUI` `AppRoot` and `Button` provide Telegram-aware appearance and pressed feedback for the Mini App's primary actions.
+- Telegram's `themeChanged`, `safeAreaChanged`, and `contentSafeAreaChanged` events update native bar colors and device/Telegram safe areas independently, so their insets can be combined where both apply.
+- The app container and onboarding flow follow Telegram's stable viewport height. Main content and longer onboarding steps scroll inside the app; the labeled bottom navigation remains available.
+- The Telegram Main Button remains the lesson's next-step action when an answer is correct.
 
-| Token | Light / dark | Association and role | Use | Avoid | WCAG contrast |
-| --- | --- | --- | --- | --- | --- |
-| Primary text | `#1D1D1F` / `#F5F5F7` | Legibility and trust | Titles and essential copy | Muted metadata | Light: 15.46:1 on canvas; dark: 15.63:1 on card (AAA) |
-| Secondary text | `#6E6E73` / `#A1A1A6` | Quiet hierarchy | Supporting copy and metadata | Disabled-looking critical instructions | Light: 4.66:1 on canvas; dark: 6.61:1 on card (AA) |
-| Primary indigo | `#5856D6` / `#5E5CE6` | Curiosity, intelligence, focus | Main CTA, active step, focus ring | Full-screen backgrounds or several competing controls | White button text: 5.65:1 light, 5.06:1 dark (AA) |
-| Success mint | `#34C759` / `#30D158` | Progress and correctness | Rings, completed nodes, answer feedback | Generic primary actions or small light-mode text | Light mint alone: 2.04:1 on canvas (fails text contrast); use ink `#1F7A38` at 4.95:1. Dark mint: 8.42:1 on card. |
-| Streak amber | `#FF9500` / `#FF9F0A` | Energy and a gentle reminder | Streak count, recovery choice, flame mark | Error state or every CTA | Light amber alone: 2.02:1 on canvas; use ink `#8F5200` at 5.71:1. Dark amber: 8.28:1 on card. |
-| Reward gold | `#FFCC00` / `#FFD60A` | XP and earned rewards | Coin, badge, brief success accent | Body text or large text-heavy panels | Light gold alone: 1.39:1 on canvas; use ink `#7A5700` at 6.04:1. Dark gold: 12.05:1 on card. |
-| Social coral-rose | `#FF5C8A` / `#FF6B97` | Warmth and human connection | Partner/tutor markers and social details | Error copy or the main action | Light coral alone: 2.70:1 on canvas; use ink `#B42350` at 5.85:1. Dark coral: 6.32:1 on card. |
-| Error | `#FF3B30` / `#FF453A` | Clear correction, never punishment | Critical system errors; tinted learning feedback | Full-screen fills or shame language | Light red alone: 3.26:1 on canvas; use ink `#C41E16` at 5.44:1. Dark red: 4.99:1 on card. |
+## Interaction, readability, and motion
 
-Light and dark neutrals are `#F5F5F7` / `#000000` for the canvas and `#FFFFFF` / `#1C1C1E` for cards. Accent fills that do not meet text contrast are paired with strong ink tokens and are not used as standalone labels or progress marks in light mode.
+- Keep one clear primary action per screen; secondary actions use text or quiet outlined controls.
+- Buttons and navigation remain at least 44 px tall, with visible keyboard focus.
+- Color always appears with text, position, shape, or an icon so state does not rely on color alone.
+- Respect reduced motion. Keep reward movement short, calm, and tied to progress.
+- Keep the four tab labels visible on narrow screens and allow long content to scroll above the bar.
 
-### A/B-ready primary accents
+## References reviewed
 
-Keep the supporting semantic colors constant and compare only the primary hue:
+Pinterest searches: [game UI](https://de.pinterest.com/search/pins/?q=ui%20ux%20design%20game&rs=ac&len=16&source_id=ac_LZKhZ45f&eq=ui%20ux%20design%20gam&etslf=4372), [UI/UX inspiration](https://de.pinterest.com/search/pins/?q=ui%20ux%20design%20inspiration&rs=ac&len=12&source_id=ac_zicOkC97&eq=ui%20ux%20design&etslf=2280).
 
-- **A — Violet:** `#6D4BD0` light, `#765DE0` dark; white button text contrast is 5.89:1 and 4.76:1.
-- **B — Plum:** `#744675` light, `#82538C` dark; white button text contrast is 7.30:1 and 5.89:1.
+Pinterest pins: [learning progress and course screens](https://de.pinterest.com/pin/286260120063667081/), [tactile journal and chats](https://de.pinterest.com/pin/509258670390338909/), [pastel metric dashboard](https://de.pinterest.com/pin/863424559859554703/), [dark media library](https://de.pinterest.com/pin/166773992448904738/), [violet dashboard cards](https://de.pinterest.com/pin/1101904233865054147/), [dark music discovery](https://de.pinterest.com/pin/257197828717458789/), [gradient reading insights](https://de.pinterest.com/pin/805581452136543141/), [color-coded content collection](https://de.pinterest.com/pin/1092052609682916202/), [mint and dark floating cards](https://de.pinterest.com/pin/636203884884274167/).
 
-The current Indigo direction remains active until a later screen review chooses otherwise. Premium and onboarding gradients stay decorative; put text on a solid surface or a verified scrim, never directly over an untested gradient.
-
-### Components and motion
-
-- One filled indigo primary button per screen; secondary actions use a quiet surface or outline. Controls are 48px high with a 16px radius and at least a 44×44px hit area.
-- Cards use 24px corners; sheets use 28px corners. Use an 8pt spacing base with a 4px half-step: 4, 8, 16, 24, 32, 40, 48px.
-- Typography follows SF Pro with the system font fallback: Large Title 34/700, Title 28/600, section 22/600, body 17/400, supporting 15/400, footnote 13/400, button 16/600. Use tabular numerals for streak and XP.
-- Use a 160ms ease-out for control feedback. A success celebration may use the requested 380ms spring-like motion, with reduced-motion support. Haptics are reserved for meaningful actions.
-- Liquid Glass is limited to the tab bar, compact headers, and sheets, with a solid-surface fallback and readable contrast.
-
-## A/B hypotheses for the first screen batch
-
-1. **Primary button hue:** compare Indigo with the Violet and Plum options while keeping button size and copy fixed. Measure onboarding-to-first-lesson start rate; require WCAG AA contrast in both themes.
-2. **Daily goal choice:** compare a gentle 5-minute starting suggestion with an unselected choice. Measure onboarding completion and the share of learners who reach their chosen goal during the first week.
-3. **Streak treatment:** compare the current amber streak mark with a number-only treatment. Measure weekly return rate and reminder opt-outs; keep the recovery path equally visible in both versions.
-4. **Correct-answer reward:** compare mint feedback alone with mint feedback plus a brief gold XP accent. Measure continuation to the next lesson step and lesson completion.
-5. **Reminder preference:** compare the time-of-day choices with “Без напоминаний” preselected against no preselection. Measure next-day return and the rate of users who later turn reminders off; do not increase the one-per-day limit.
+Telegram sources: [Telegram Mini Apps UI Kit 2.1.13](https://www.figma.com/community/file/1685259446853820942/telegram-ui-2-1-13-mini-apps-ui-kit), [TelegramUI React components](https://github.com/telegram-mini-apps-dev/TelegramUI), [official Mini App documentation](https://core.telegram.org/bots/webapps).

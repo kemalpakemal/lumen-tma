@@ -21,12 +21,16 @@ interface TelegramWebApp {
   expand(): void;
   initData: string;
   colorScheme?: TelegramColorScheme;
+  safeAreaInset?: { top: number; right: number; bottom: number; left: number };
+  contentSafeAreaInset?: { top: number; right: number; bottom: number; left: number };
   initDataUnsafe?: {
     user?: { id: number; first_name: string; username?: string };
     start_param?: string;
   };
   onEvent?(eventName: string, callback: () => void): void;
   offEvent?(eventName: string, callback: () => void): void;
+  setHeaderColor?(color: string): void;
+  setBackgroundColor?(color: string): void;
   setBottomBarColor?(color: string): void;
   enableClosingConfirmation?(): void;
   disableClosingConfirmation?(): void;
