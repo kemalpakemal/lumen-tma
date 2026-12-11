@@ -16,6 +16,8 @@ body {
   min-height: 100vh;
   margin: 0;
   background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-family-ui);
 }
 
 button,
@@ -50,6 +52,7 @@ input:focus-visible + span,
 .icon {
   width: 19px;
   height: 19px;
+  flex: none;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -90,7 +93,7 @@ input:focus-visible + span,
   transition: background-color var(--motion-feedback), transform var(--motion-feedback), opacity var(--motion-feedback);
 }
 
-.button:active {
+.button:active:not(:disabled) {
   transform: scale(0.985);
 }
 
@@ -100,14 +103,17 @@ input:focus-visible + span,
 }
 
 .button--primary,
-.button--lime {
+.button--lime,
+.telegram-ui-root .button.button--lime {
   background: var(--accent-primary);
   color: var(--text-on-lime);
 }
 
 .button--primary:hover:not(:disabled),
-.button--lime:hover:not(:disabled) {
+.button--lime:hover:not(:disabled),
+.telegram-ui-root .button.button--lime:hover:not(:disabled) {
   background: var(--accent-primary-hover);
+  color: var(--text-on-lime);
 }
 
 .button--coral {
@@ -140,6 +146,10 @@ input:focus-visible + span,
   cursor: pointer;
 }
 
+.text-button:hover {
+  color: var(--text-primary);
+}
+
 .circle-btn {
   display: grid;
   width: 42px;
@@ -151,6 +161,15 @@ input:focus-visible + span,
   background: var(--bg-card);
   color: var(--text-primary);
   cursor: pointer;
+  transition: background-color var(--motion-feedback), transform var(--motion-feedback);
+}
+
+.circle-btn:hover {
+  background: var(--bg-subtle);
+}
+
+.circle-btn:active {
+  transform: scale(0.96);
 }
 
 @media (prefers-reduced-motion: reduce) {

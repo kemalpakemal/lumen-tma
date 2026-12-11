@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { Icon, type IconName } from '../components/Icon';
+import { ArtworkIcon, type ArtworkIconName } from '../components/AssetArt';
 import type { LocalStats } from '../types/progress';
 import { dateKey, russianDayCount } from '../utils/progress';
 
@@ -32,13 +32,13 @@ export function ProgressScreen({ stats }: { stats: LocalStats }) {
     title: string;
     detail: string;
     earned: boolean;
-    icon: IconName;
+    artIcon: ArtworkIconName;
     tone: CardTone;
   }[] = [
-    { title: 'Первый диалог', detail: 'Начало положено', earned: stats.completedLessonIds.length > 0, icon: 'spark', tone: 'pink' },
-    { title: '100 XP', detail: 'За точные ответы', earned: stats.xp >= 100, icon: 'bolt', tone: 'lime' },
-    { title: 'Три дня подряд', detail: 'Ритм в привычку', earned: stats.streak >= 3, icon: 'flame', tone: 'yellow' },
-    { title: 'Неделя практики', detail: '7 дней движения', earned: stats.streak >= 7, icon: 'sun', tone: 'mint' }
+    { title: 'Первый диалог', detail: 'Начало положено', earned: stats.completedLessonIds.length > 0, artIcon: 'sparkle', tone: 'pink' },
+    { title: '100 XP', detail: 'За точные ответы', earned: stats.xp >= 100, artIcon: 'bolt', tone: 'lime' },
+    { title: 'Три дня подряд', detail: 'Ритм в привычку', earned: stats.streak >= 3, artIcon: 'flame', tone: 'yellow' },
+    { title: 'Неделя практики', detail: '7 дней движения', earned: stats.streak >= 7, artIcon: 'sun', tone: 'mint' }
   ];
 
   const xpStyle: CSSProperties & { '--xp-progress': string } = { '--xp-progress': xpProgress + '%' };
@@ -90,7 +90,7 @@ export function ProgressScreen({ stats }: { stats: LocalStats }) {
 
         <div className="perf-hero">
           <div>
-            <p className="eyebrow" style={{ color: 'rgba(255,255,255,0.75)' }}>Уровень {level}</p>
+            <p className="eyebrow perf-eyebrow">Уровень {level}</p>
             <p className="perf-hero__num">{heroValue}</p>
           </div>
           <span className="perf-hero__pill">{xpProgress}% к ур. {level + 1}</span>
@@ -115,7 +115,10 @@ export function ProgressScreen({ stats }: { stats: LocalStats }) {
             <p className="eyebrow">Эта неделя</p>
             <h2 id="week-title">Календарь практики</h2>
           </div>
-          <span className="week-total">{weeklyCount} дн.</span>
+          <div className="week-total-wrap">
+            <ArtworkIcon name="calendar" size={24} />
+            <span className="week-total">{weeklyCount} дн.</span>
+          </div>
         </div>
         <ol className="week-grid">
           {days.map((day) => {
@@ -157,7 +160,9 @@ export function ProgressScreen({ stats }: { stats: LocalStats }) {
               key={achievement.title}
             >
               <div className="achievement-card__top">
-                <span className="achievement-card__icon"><Icon name={achievement.icon} /></span>
+                <span className="achievement-card__icon">
+                  <ArtworkIcon name={achievement.artIcon} size={38} />
+                </span>
                 <span className="achievement-card__state" aria-hidden="true">
                   {achievement.earned ? '✓' : '○'}
                 </span>

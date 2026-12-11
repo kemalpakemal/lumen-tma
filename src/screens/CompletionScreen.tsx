@@ -1,13 +1,23 @@
 import { Button as TelegramButton } from '@telegram-apps/telegram-ui';
-import { Illustration } from '../components/Illustration';
+import { ArtworkIcon, SceneBanner } from '../components/AssetArt';
 import type { LocalStats } from '../types/progress';
 import { russianDayCount } from '../utils/progress';
 
-export function CompletionScreen({ stats, onHome }: { stats: LocalStats; onHome: () => void }) {
+export function CompletionScreen({
+  stats,
+  lessonId,
+  onHome
+}: {
+  stats: LocalStats;
+  lessonId?: string;
+  onHome: () => void;
+}) {
+  const scene = lessonId === 'hotel-luggage' ? 'hotel' : 'cafe';
+
   return (
     <section className="completion-screen surface" aria-labelledby="completion-title">
-      <div className="hero-frame" style={{ width: '100%' }}>
-        <Illustration name="hero" />
+      <div className="hero-frame hero-frame--full hero-frame--scene">
+        <SceneBanner scene={scene} />
       </div>
       <p className="eyebrow">Диалог завершён</p>
       <h1 id="completion-title">
@@ -15,8 +25,14 @@ export function CompletionScreen({ stats, onHome }: { stats: LocalStats; onHome:
       </h1>
       <p className="completion-screen__copy">Ещё один живой разговор добавлен в твой путь.</p>
       <div className="completion-rewards">
-        <span>🔥 {stats.streak} {russianDayCount(stats.streak)}</span>
-        <span>✦ {stats.xp} XP</span>
+        <span>
+          <ArtworkIcon name="flame" size={20} />
+          {stats.streak} {russianDayCount(stats.streak)}
+        </span>
+        <span>
+          <ArtworkIcon name="sparkle" size={20} />
+          {stats.xp} XP
+        </span>
       </div>
       <TelegramButton
         className="button button--lime button--wide"

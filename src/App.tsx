@@ -15,11 +15,13 @@ import { LessonScreen } from './screens/LessonScreen';
 import { PartnersScreen } from './screens/PartnersScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
 import type { LocalStats } from './types/progress';
+import type { SpeechRecognitionLike } from './types/telegram';
 import {
+  applyLessonCompletion,
   DAILY_GOAL_KEY,
-  dateKey,
   GOAL_KEY,
   ONBOARDED_KEY,
+  phraseWordMatch,
   PLACEMENT_LEVEL_KEY,
   readStats,
   readStorage,
@@ -32,20 +34,6 @@ type Screen = 'onboarding' | 'home' | 'lesson' | 'complete' | 'progress' | 'part
 
 const SPEECH_RECOGNITION =
   typeof window === 'undefined' ? undefined : window.SpeechRecognition ?? window.webkitSpeechRecognition;
-
-function phraseWordMatch(target: string, heard: string) {
-  const normalize = (text: string) =>
-    text
-      .toLowerCase()
-      .replace(/’/g, "'")
-      .replace(/[^a-z' ]+/g, ' ')
-      .split(/\s+/)
-      .filter(Boolean);
-  const targetWords = normalize(target);
-  const heardWords = new Set(normalize(heard));
-  if (!targetWords.length) return 0;
-  return Math.round((targetWords.filter((word) => heardWords.has(word)).length / targetWords.length) * 100);
-}
 
 function playPhrase(text: string) {
   if (!('speechSynthesis' in window)) return;
@@ -76,6 +64,16 @@ function readPlacementLevel(): PlacementLevel {
   return readStorage(PLACEMENT_LEVEL_KEY) === 'familiar' ? 'familiar' : 'starter';
 }
 
+function shouldAutostart(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('autostart') === '1';
+}
+
+function resolveFallbackTheme(): 'light' | 'dark' {
+  if (typeof window === 'undefined') return 'dark';
+  return new URLSearchParams(window.location.search).get('theme') === 'light' ? 'light' : 'dark';
+}
+
 function App() {
   const [telegram, setTelegram] = useState(() => window.Telegram?.WebApp);
   useEffect(() => {
@@ -85,8 +83,14 @@ function App() {
     return () => window.removeEventListener('telegram-web-app-ready', updateTelegram);
   }, []);
 
+  const isTelegramEnv = Boolean(telegram && (telegram.platform !== 'unknown' || telegram.initData));
+  const hasTelegramTheme = Boolean(
+    telegram && (isTelegramEnv || Object.keys(telegram.themeParams ?? {}).length > 0)
+  );
   const firstName = telegram?.initDataUnsafe?.user?.first_name ?? '';
-  const [screen, setScreen] = useState<Screen>(() => (readStorage(ONBOARDED_KEY) === '1' ? 'home' : 'onboarding'));
+  const [screen, setScreen] = useState<Screen>(() =>
+    readStorage(ONBOARDED_KEY) === '1' || shouldAutostart() ? 'home' : 'onboarding'
+  );
   const [goal, setGoal] = useState<LearningGoal | null>(() => {
     const saved = readStorage(GOAL_KEY);
     return saved === 'travel' || saved === 'work' || saved === 'small_talk' ? saved : null;
@@ -104,6 +108,7 @@ function App() {
   const [heardMatch, setHeardMatch] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
   const [micMessage, setMicMessage] = useState<string | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const awardedAnswerRef = useRef(false);
   const advanceLockRef = useRef(false);
@@ -115,13 +120,20 @@ function App() {
   const progress = lesson ? Math.round(((stepIndex + 1) / lesson.steps.length) * 100) : 0;
 
   useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [screen, stepIndex]);
+
+  useEffect(() => {
     const applyTheme = () => {
-      document.documentElement.dataset.theme = telegram?.colorScheme ?? 'dark';
+      const nextTheme = hasTelegramTheme && telegram?.colorScheme ? telegram.colorScheme : resolveFallbackTheme();
+      document.documentElement.dataset.theme = nextTheme;
       const canvas = getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim();
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
-      telegram?.setHeaderColor?.(canvas);
-      telegram?.setBackgroundColor?.(canvas);
-      telegram?.setBottomBarColor?.(canvas);
+      if (isTelegramEnv && telegram?.isVersionAtLeast?.('6.1')) {
+        telegram?.setHeaderColor?.(canvas);
+        telegram?.setBackgroundColor?.(canvas);
+        telegram?.setBottomBarColor?.(canvas);
+      }
     };
     const applySafeArea = () => {
       const safe = telegram?.safeAreaInset;
@@ -143,11 +155,11 @@ function App() {
       telegram?.offEvent?.('safeAreaChanged', applySafeArea);
       telegram?.offEvent?.('contentSafeAreaChanged', applySafeArea);
     };
-  }, [telegram]);
+  }, [hasTelegramTheme, isTelegramEnv, telegram]);
 
   useEffect(() => {
     const backButton = telegram?.BackButton;
-    if (!backButton) return;
+    if (!backButton || !isTelegramEnv || !telegram?.isVersionAtLeast?.('6.1')) return;
     if (screen === 'lesson') {
       backButton.show();
       backButton.onClick(handleLessonBack);
@@ -158,14 +170,14 @@ function App() {
       backButton.offClick(handleLessonBack);
       backButton.hide();
     };
-  }, [handleLessonBack, screen, telegram]);
+  }, [handleLessonBack, isTelegramEnv, screen, telegram]);
 
   useEffect(() => {
-    if (!telegram) return;
+    if (!telegram || !isTelegramEnv || !telegram.isVersionAtLeast?.('7.7')) return;
     if (screen === 'lesson') telegram.disableVerticalSwipes?.();
     else telegram.enableVerticalSwipes?.();
     return () => telegram.enableVerticalSwipes?.();
-  }, [screen, telegram]);
+  }, [isTelegramEnv, screen, telegram]);
 
   useEffect(() => {
     saveStorage(STATS_KEY, JSON.stringify(stats));
@@ -180,10 +192,11 @@ function App() {
   }, [stepIndex, lesson?.id]);
 
   useEffect(() => {
+    if (!isTelegramEnv || !telegram?.isVersionAtLeast?.('6.2')) return;
     if (screen === 'lesson' && stepIndex > 0) telegram?.enableClosingConfirmation?.();
     else telegram?.disableClosingConfirmation?.();
     return () => telegram?.disableClosingConfirmation?.();
-  }, [screen, stepIndex, telegram]);
+  }, [isTelegramEnv, screen, stepIndex, telegram]);
 
   useEffect(() => {
     if (screen !== 'lesson' && listening) recognitionRef.current?.stop();
@@ -245,41 +258,14 @@ function App() {
       return;
     }
 
-    const today = new Date();
-    const todayString = dateKey(today);
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayString = dateKey(yesterday);
-    setStats((current) => {
-      const completedLessonIds = Array.from(new Set([...current.completedLessonIds, lesson.id]));
-      const completedDates = Array.from(new Set([...current.completedDates, todayString])).slice(-90);
-      const dailyMinutesByDate = {
-        ...current.dailyMinutesByDate,
-        [todayString]: (current.dailyMinutesByDate[todayString] ?? 0) + Math.max(1, Math.ceil(lesson.durationSec / 60))
-      };
-      const recentDailyMinutes = Object.fromEntries(
-        Object.entries(dailyMinutesByDate)
-          .sort(([first], [second]) => first.localeCompare(second))
-          .slice(-90)
-      );
-      if (current.lastCompletedDate === todayString) {
-        return { ...current, completedLessonIds, completedDates, dailyMinutesByDate: recentDailyMinutes };
-      }
-      return {
-        ...current,
-        streak: current.lastCompletedDate === yesterdayString ? current.streak + 1 : 1,
-        lastCompletedDate: todayString,
-        completedLessonIds,
-        completedDates,
-        dailyMinutesByDate: recentDailyMinutes
-      };
-    });
+    const now = new Date();
+    setStats((current) => applyLessonCompletion(current, lesson.id, lesson.durationSec, now));
     setScreen('complete');
   }, [isCorrect, lesson, step, stepIndex, telegram]);
 
   useEffect(() => {
     const mainButton = telegram?.BottomButton ?? telegram?.MainButton;
-    if (!mainButton) return;
+    if (!mainButton || !isTelegramEnv) return;
     if (screen === 'lesson' && isCorrect) {
       mainButton.setParams?.({
         color: getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim(),
@@ -292,7 +278,7 @@ function App() {
     }
     mainButton.hide();
     return () => mainButton.offClick(handleNext);
-  }, [handleNext, isCorrect, lesson?.steps.length, screen, stepIndex, telegram]);
+  }, [handleNext, isCorrect, isTelegramEnv, lesson?.steps.length, screen, stepIndex, telegram]);
 
   useEffect(() => () => {
     recognitionRef.current?.stop();
@@ -360,6 +346,14 @@ function App() {
         initialDailyGoal={dailyGoalMinutes}
         initialReminder={reminderSlot}
         initialLevel={placementLevel}
+        onCancel={
+          editingGoal
+            ? () => {
+                setEditingGoal(false);
+                setScreen('home');
+              }
+            : undefined
+        }
         onDone={handleOnboardingDone}
       />
     );
@@ -370,7 +364,7 @@ function App() {
   return (
     <div className="app-root app-root--first-pass">
       <div className="app-container">
-        <main className={'main-content' + (screen === 'lesson' ? ' main-content--lesson' : '')}>
+        <main ref={mainRef} className={'main-content' + (screen === 'lesson' ? ' main-content--lesson' : '')}>
           {screen === 'home' && (
             <HomeScreen
               firstName={firstName}
@@ -400,16 +394,16 @@ function App() {
               heard={heard}
               heardMatch={heardMatch}
               micMessage={micMessage}
-              showWebButton={!telegram?.BottomButton && !telegram?.MainButton}
+              showWebButton={!isTelegramEnv || (!telegram?.BottomButton && !telegram?.MainButton)}
               onChoose={chooseAnswer}
               onNext={handleNext}
-              showWebBackButton={!telegram?.BackButton}
+              showWebBackButton={!isTelegramEnv || !telegram?.BackButton || !telegram?.isVersionAtLeast?.('6.1')}
               onBack={handleLessonBack}
               onPlay={() => playPhrase(step.targetPhrase)}
               onToggleListening={toggleListening}
             />
           )}
-          {screen === 'complete' && <CompletionScreen stats={stats} onHome={() => setScreen('home')} />}
+          {screen === 'complete' && <CompletionScreen stats={stats} lessonId={lesson?.id} onHome={() => setScreen('home')} />}
           {screen === 'progress' && <ProgressScreen stats={stats} />}
           {screen === 'partners' && <PartnersScreen />}
         </main>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Icon, type IconName } from './Icon';
-import { Illustration } from './Illustration';
+import { ArtworkIcon, SceneBanner, type ArtworkIconName } from './AssetArt';
+import { Icon } from './Icon';
 
 export type LearningGoal = 'travel' | 'work' | 'small_talk';
 export type DailyGoalMinutes = 5 | 10 | 15;
@@ -14,10 +14,10 @@ export interface OnboardingPlan {
   level: PlacementLevel;
 }
 
-const GOALS: { id: LearningGoal; title: string; detail: string; icon: IconName }[] = [
-  { id: 'travel', title: 'Путешествия', detail: 'Кафе, отели и дорога', icon: 'globe' },
-  { id: 'work', title: 'Работа', detail: 'Встречи и повседневные задачи', icon: 'book' },
-  { id: 'small_talk', title: 'Разговоры', detail: 'Знакомства и общение', icon: 'spark' }
+const GOALS: { id: LearningGoal; title: string; detail: string; artIcon: ArtworkIconName }[] = [
+  { id: 'travel', title: 'Путешествия', detail: 'Кафе, отели и дорога', artIcon: 'ticket' },
+  { id: 'work', title: 'Работа', detail: 'Встречи и повседневные задачи', artIcon: 'rocket' },
+  { id: 'small_talk', title: 'Разговоры', detail: 'Знакомства и общение', artIcon: 'chat' }
 ];
 
 const PLACEMENT_OPTIONS = [
@@ -26,17 +26,17 @@ const PLACEMENT_OPTIONS = [
   { id: 'price', title: 'Уточнить цену', detail: '“How much does it cost?”' }
 ] as const;
 
-const DAILY_GOALS: { value: DailyGoalMinutes; detail: string }[] = [
-  { value: 5, detail: 'Один короткий разговор' },
-  { value: 10, detail: 'Пара ситуаций в день' },
-  { value: 15, detail: 'Больше времени на практику' }
+const DAILY_GOALS: { value: DailyGoalMinutes; detail: string; artIcon: ArtworkIconName }[] = [
+  { value: 5, detail: 'Один короткий разговор', artIcon: 'clock' },
+  { value: 10, detail: 'Пара ситуаций в день', artIcon: 'bolt' },
+  { value: 15, detail: 'Больше времени на практику', artIcon: 'flame' }
 ];
 
-const REMINDERS: { value: ReminderSlot; title: string; detail: string }[] = [
-  { value: 'morning', title: 'Утром', detail: 'Около 09:00' },
-  { value: 'day', title: 'Днём', detail: 'Около 13:00' },
-  { value: 'evening', title: 'Вечером', detail: 'Около 19:00' },
-  { value: 'none', title: 'Без напоминаний', detail: 'Открою приложение сам' }
+const REMINDERS: { value: ReminderSlot; title: string; detail: string; artIcon: ArtworkIconName }[] = [
+  { value: 'morning', title: 'Утром', detail: 'Около 09:00', artIcon: 'sun' },
+  { value: 'day', title: 'Днём', detail: 'Около 13:00', artIcon: 'calendar' },
+  { value: 'evening', title: 'Вечером', detail: 'Около 19:00', artIcon: 'sparkle' },
+  { value: 'none', title: 'Без напоминаний', detail: 'Открою приложение сам', artIcon: 'lock' }
 ];
 
 function ConnectedChoice({
@@ -46,7 +46,7 @@ function ConnectedChoice({
   onChange,
   title,
   detail,
-  icon,
+  artIcon,
   marker
 }: {
   name: string;
@@ -55,14 +55,14 @@ function ConnectedChoice({
   onChange: () => void;
   title: string;
   detail?: string;
-  icon?: IconName;
+  artIcon?: ArtworkIconName;
   marker?: string;
 }) {
   return (
     <label className={'choice-node' + (checked ? ' choice-node--selected' : '')}>
       <input type="radio" name={name} value={value} checked={checked} onChange={onChange} />
       <span className="choice-node__orb" aria-hidden="true">
-        {icon ? <Icon name={icon} /> : marker}
+        {artIcon ? <ArtworkIcon name={artIcon} size={34} /> : marker}
       </span>
       <span className="choice-node__bridge" aria-hidden="true" />
       <span className="choice-node__bar">
@@ -78,12 +78,14 @@ function ConnectedChoice({
 
 export function Onboarding({
   onDone,
+  onCancel,
   initialGoal,
   initialDailyGoal,
   initialReminder,
   initialLevel
 }: {
   onDone: (plan: OnboardingPlan) => void;
+  onCancel?: () => void;
   initialGoal?: LearningGoal | null;
   initialDailyGoal?: DailyGoalMinutes;
   initialReminder?: ReminderSlot;
@@ -128,6 +130,10 @@ export function Onboarding({
             >
               <Icon name="arrow-left" />
             </button>
+          ) : onCancel ? (
+            <button className="circle-btn" type="button" onClick={onCancel} aria-label="Закрыть настройку">
+              <Icon name="arrow-left" />
+            </button>
           ) : (
             <span className="onboarding__brand-pill">Lumen · EN</span>
           )}
@@ -160,7 +166,7 @@ export function Onboarding({
                     onChange={() => setGoal(item.id)}
                     title={item.title}
                     detail={item.detail}
-                    icon={item.icon}
+                    artIcon={item.artIcon}
                   />
                 ))}
               </fieldset>
@@ -208,7 +214,7 @@ export function Onboarding({
                     onChange={() => setDailyGoal(item.value)}
                     title={item.value + ' минут в день'}
                     detail={item.detail}
-                    marker={String(item.value)}
+                    artIcon={item.artIcon}
                   />
                 ))}
               </fieldset>
@@ -232,15 +238,7 @@ export function Onboarding({
                     onChange={() => setReminder(item.value)}
                     title={item.title}
                     detail={item.detail}
-                    marker={
-                      item.value === 'none'
-                        ? '—'
-                        : item.value === 'morning'
-                          ? '09'
-                          : item.value === 'day'
-                            ? '13'
-                            : '19'
-                    }
+                    artIcon={item.artIcon}
                   />
                 ))}
               </fieldset>
@@ -249,8 +247,8 @@ export function Onboarding({
 
           {step === 4 && (
             <>
-              <div className="hero-frame">
-                <Illustration name="hero" />
+              <div className="hero-frame hero-frame--scene">
+                <SceneBanner scene="cafe" />
               </div>
               <div>
                 <h1 id="onboarding-title">

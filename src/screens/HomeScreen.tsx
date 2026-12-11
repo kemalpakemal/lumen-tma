@@ -1,7 +1,7 @@
+import { ArtworkIcon } from '../components/AssetArt';
 import { Icon } from '../components/Icon';
-import { Illustration } from '../components/Illustration';
-import { LESSONS } from '../data/lessons';
 import type { DailyGoalMinutes, LearningGoal } from '../components/Onboarding';
+import { LESSONS } from '../data/lessons';
 import type { LocalStats } from '../types/progress';
 import { dateKey, russianMinuteCount } from '../utils/progress';
 
@@ -51,11 +51,11 @@ export function HomeScreen({
             <h1 id="home-title">{firstName ? 'Привет, ' + firstName : 'Lumen'}</h1>
             <div className="home-stats-inline">
               <button className="stat-chip" type="button" onClick={onOpenProgress} aria-label="Открыть серию и прогресс">
-                <Icon name="flame" className="stat-chip__flame" />
+                <ArtworkIcon name="flame" size={18} />
                 <span>{stats.streak}</span>
               </button>
               <button className="stat-chip" type="button" onClick={onOpenProgress} aria-label="Очки XP">
-                <Icon name="sparkle" className="stat-chip__xp" />
+                <ArtworkIcon name="sparkle" size={18} />
                 <span>{stats.xp} XP</span>
               </button>
               <button className="stat-chip stat-chip__goal" type="button" onClick={onOpenGoal} aria-label="Изменить дневную цель">
@@ -95,7 +95,7 @@ export function HomeScreen({
             </span>
           </div>
           <div className="deck-card__art">
-            <Illustration name="coffee" />
+            <ArtworkIcon name="coffee" size={82} />
           </div>
         </button>
 
@@ -118,7 +118,7 @@ export function HomeScreen({
             )}
           </div>
           <div className="deck-card__art">
-            <Illustration name="hotel" />
+            <ArtworkIcon name="suitcase" size={82} />
           </div>
         </button>
 
@@ -129,7 +129,7 @@ export function HomeScreen({
             <p className="deck-card__desc">Лёгкий small talk и первые вопросы собеседнику</p>
           </div>
           <div className="deck-card__art">
-            <Illustration name="chat" />
+            <ArtworkIcon name="chat" size={82} />
           </div>
         </button>
 
@@ -140,7 +140,7 @@ export function HomeScreen({
             <p className="deck-card__desc">Спросить дорогу, время и нужную платформу</p>
           </div>
           <div className="deck-card__art">
-            <Illustration name="city" />
+            <ArtworkIcon name="signpost" size={82} />
           </div>
         </button>
       </div>

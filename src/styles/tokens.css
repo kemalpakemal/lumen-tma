@@ -1,8 +1,64 @@
 :root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Matte obsidian charcoal dark canvas (default when Telegram colorScheme is unset) */
+  --bg-canvas: #121213;
+  --bg-card: #1D1E1D;
+  --bg-subtle: #2A2B2A;
+  --bg-pill-idle: #2A2B2A;
+  --bg-tip: #FAD4E4;
+  --bg-option-correct: #DCF88D;
+  --bg-option-error: #3E2220;
+
+  --text-primary: #F5F5F2;
+  --text-secondary: #A4A6A1;
+  --text-tertiary: #7D807A;
+  --text-on-primary: #121213;
+  --text-on-lime: #121213;
+  --text-on-coral: #121213;
+  --text-on-error: #FFB5AC;
+
+  /* Brand & Reference Palette */
+  --accent-primary: #DCF88D;
+  --accent-primary-ink: #DCF88D;
+  --accent-primary-hover: #E6FBAB;
+  --accent-coral: #EF5E4B;
+  --accent-coral-hover: #F57362;
+  --accent-yellow: #FAD05A;
+  --accent-pink: #FAD4E4;
+  --accent-mint: #B4F5EB;
+  --accent-lavender: #DDD3FD;
+  --accent-indigo: #766EFF;
+  --accent-success: #DCF88D;
+  --accent-success-ink: #DCF88D;
+  --accent-heart: #EF5E4B;
+  --accent-mentor: #DCF88D;
+  --accent-mentor-ink: #DCF88D;
+  --accent-soft-error-ink: #FF9C90;
+
+  /* Borders, glass & shadows */
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --pattern-dot: rgba(255, 255, 255, 0.035);
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.36);
+  --shadow-deck: 0 -10px 24px rgba(0, 0, 0, 0.45);
+  --dock-bg: #232423;
+  --dock-ink: #9A9D98;
+
+  /* Typography, shape & motion */
+  --font-family-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif;
+  --radius-control: 999px;
+  --radius-card: 24px;
+  --radius-pill: 999px;
+  --motion-feedback: 160ms ease-out;
+  --motion-success: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Surfaces & Ink (warm sage-stone paper from middle onboarding screen) */
+  /* Surfaces & Ink (warm sage-stone paper) */
   --bg-canvas: #ECEFE9;
   --bg-card: #FFFFFF;
   --bg-subtle: #E1E5DD;
@@ -45,62 +101,6 @@
   --shadow-deck: 0 -6px 18px rgba(18, 18, 19, 0.11);
   --dock-bg: #1A1B1A;
   --dock-ink: #9DA09B;
-
-  /* Typography, shape & motion */
-  --font-family-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", sans-serif;
-  --radius-control: 999px;
-  --radius-card: 24px;
-  --radius-pill: 999px;
-  --motion-feedback: 160ms ease-out;
-  --motion-success: 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-theme='dark'] {
-  color-scheme: dark;
-
-  /* Matte obsidian charcoal dark canvas (from Image 1 & 2) */
-  --bg-canvas: #121213;
-  --bg-card: #1D1E1D;
-  --bg-subtle: #2A2B2A;
-  --bg-pill-idle: #2A2B2A;
-  --bg-tip: #FAD4E4;
-  --bg-option-correct: #DCF88D;
-  --bg-option-error: #3E2220;
-
-  --text-primary: #F5F5F2;
-  --text-secondary: #A4A6A1;
-  --text-tertiary: #7D807A;
-  --text-on-primary: #121213;
-  --text-on-lime: #121213;
-  --text-on-coral: #121213;
-  --text-on-error: #FFB5AC;
-
-  /* Reference Palette */
-  --accent-primary: #DCF88D;
-  --accent-primary-ink: #DCF88D;
-  --accent-primary-hover: #E6FBAB;
-  --accent-coral: #EF5E4B;
-  --accent-coral-hover: #F57362;
-  --accent-yellow: #FAD05A;
-  --accent-pink: #FAD4E4;
-  --accent-mint: #B4F5EB;
-  --accent-lavender: #DDD3FD;
-  --accent-indigo: #766EFF;
-  --accent-success: #DCF88D;
-  --accent-success-ink: #DCF88D;
-  --accent-heart: #FFFFFF;
-  --accent-mentor: #DCF88D;
-  --accent-mentor-ink: #DCF88D;
-  --accent-soft-error-ink: #FF9C90;
-
-  /* Borders, glass & shadows */
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --pattern-dot: rgba(255, 255, 255, 0.035);
-  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.36);
-  --shadow-deck: 0 -10px 24px rgba(0, 0, 0, 0.45);
-  --dock-bg: #232423;
-  --dock-ink: #9A9D98;
 }
 
 @media (prefers-reduced-motion: reduce) {

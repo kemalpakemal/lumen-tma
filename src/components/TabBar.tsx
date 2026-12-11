@@ -47,6 +47,7 @@ export function TabBar({ selected, onSelect }: { selected: AppTab; onSelect: (ta
           className={'tab-item' + (selected === tab.id ? ' tab-item--selected' : '')}
           type="button"
           key={tab.id}
+          aria-label={tab.label}
           aria-current={selected === tab.id ? 'page' : undefined}
           onClick={() => onSelect(tab.id)}
         >

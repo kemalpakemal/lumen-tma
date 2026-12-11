@@ -1,10 +1,19 @@
 import { useState } from 'react';
 import { Button as TelegramButton } from '@telegram-apps/telegram-ui';
+import { ArtworkIcon, type ArtworkIconName } from '../components/AssetArt';
 
-const PARTNERS = [
-  { name: 'Emma', country: 'Великобритания', level: 'B1', language: 'Английский', topic: 'Путешествия и кофе', initials: 'E' },
-  { name: 'Luca', country: 'Италия', level: 'A2', language: 'Английский', topic: 'Музыка и кино', initials: 'L' },
-  { name: 'Mila', country: 'Германия', level: 'B1', language: 'Английский', topic: 'Повседневная жизнь', initials: 'M' }
+const PARTNERS: {
+  name: string;
+  country: string;
+  level: string;
+  language: string;
+  topic: string;
+  initials: string;
+  artIcon: ArtworkIconName;
+}[] = [
+  { name: 'Emma', country: 'Великобритания', level: 'B1', language: 'Английский', topic: 'Путешествия и кофе', initials: 'E', artIcon: 'coffee' },
+  { name: 'Luca', country: 'Италия', level: 'A2', language: 'Английский', topic: 'Музыка и кино', initials: 'L', artIcon: 'camera' },
+  { name: 'Mila', country: 'Германия', level: 'B1', language: 'Английский', topic: 'Повседневная жизнь', initials: 'M', artIcon: 'chat' }
 ];
 
 type PartnerFilter = 'Все' | 'Путешествия' | 'A2–B1';
@@ -25,10 +34,13 @@ export function PartnersScreen() {
 
   return (
     <section className="partners-screen" aria-labelledby="partners-title">
-      <header className="page-heading">
-        <p className="eyebrow">Разговорная практика</p>
-        <h1 id="partners-title">Найди собеседника</h1>
-        <p>Короткий диалог помогает быстрее освоиться с новым языком.</p>
+      <header className="page-heading page-heading--with-art">
+        <div>
+          <p className="eyebrow">Разговорная практика</p>
+          <h1 id="partners-title">Найди собеседника</h1>
+          <p>Короткий диалог помогает быстрее освоиться с новым языком.</p>
+        </div>
+        <ArtworkIcon name="partners" size={48} />
       </header>
 
       <div className="partner-filter" role="group" aria-label="Фильтры собеседников">
@@ -60,7 +72,10 @@ export function PartnersScreen() {
                   <span className="partner-level">{partner.level}</span>
                 </div>
                 <p className="partner-card__country">{partner.country} · {partner.language}</p>
-                <p className="partner-card__topic">{partner.topic}</p>
+                <p className="partner-card__topic">
+                  <ArtworkIcon name={partner.artIcon} size={20} />
+                  <span>{partner.topic}</span>
+                </p>
               </div>
             </div>
             <TelegramButton

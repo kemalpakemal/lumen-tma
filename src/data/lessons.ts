@@ -11,67 +11,103 @@ export interface LessonStep {
 export interface Lesson {
   id: string;
   title: string;
-  category: string;
+  level: 'A1' | 'A2' | 'B1';
   durationSec: number;
-  level: string;
   steps: LessonStep[];
 }
 
 export const LESSONS: Lesson[] = [
   {
-    id: 'coffee-berlin-01',
+    id: 'coffee-berlin',
     title: 'Кофе в Берлине',
-    category: 'Путешествия и быт',
+    level: 'A1',
     durationSec: 120,
-    level: 'A2–B1',
     steps: [
       {
-        id: 'coffee-order',
+        id: 'coffee-1',
         speaker: 'Бариста',
-        promptRu: 'Попроси средний овсяный латте с собой и уточни, чтобы его приготовили не слишком горячим.',
-        targetPhrase: 'I’d love a medium oat latte to go, please — not too hot.',
+        promptRu: 'Привет! Что тебе приготовить сегодня? Хочешь обычный латте или с овсяным молоком?',
+        targetPhrase: 'Could I get an oat latte to go, please?',
         options: [
-          'I’d love a medium oat latte to go, please — not too hot.',
-          'Give me middle latte with oats and no hot.',
-          'I am wanting one medium oat latte for walking.'
+          'Could I get an oat latte to go, please?',
+          'Give me oat latte fast now.',
+          'I am coffee with milk, thanks.'
         ],
-        correctOption: 'I’d love a medium oat latte to go, please — not too hot.',
-        tipRu: 'Начни с “I’d love”, назови размер и напиток, затем добавь “to go”. Так просьба звучит естественно и дружелюбно.'
+        correctOption: 'Could I get an oat latte to go, please?',
+        tipRu: '“Could I get ... to go, please?” — самый естественный и вежливый способ заказать кофе с собой.'
       },
       {
-        id: 'coffee-payment',
+        id: 'coffee-2',
         speaker: 'Бариста',
-        promptRu: 'Уточни, можно ли оплатить картой или телефоном в одно касание.',
-        targetPhrase: 'Do you take tap-to-pay here?',
+        promptRu: 'Конечно! Сделаю на овсяном. Будешь платить картой или наличными?',
+        targetPhrase: 'By card, please. Is contactless okay?',
         options: [
-          'Do you take tap-to-pay here?',
-          'Can I pay with card maybe yes?',
-          'Is payment card existing here?'
+          'Yes, money paper is fine.',
+          'By card, please. Is contactless okay?',
+          'Card me now, thank you.'
         ],
-        correctOption: 'Do you take tap-to-pay here?',
-        tipRu: 'Короткий вопрос “Do you take…?” поможет узнать, принимают ли здесь нужный способ оплаты.'
+        correctOption: 'By card, please. Is contactless okay?',
+        tipRu: 'Предлог “by card” используют для оплаты картой, а “contactless” — про бесконтактную оплату.'
+      },
+      {
+        id: 'coffee-3',
+        speaker: 'Бариста',
+        promptRu: 'Готово, вот твой латте! Хорошего дня!',
+        targetPhrase: 'Thanks so much! Have a great day too.',
+        options: [
+          'Thanks so much! Have a great day too.',
+          'Okay, bye bye forever.',
+          'You take coffee, goodbye.'
+        ],
+        correctOption: 'Thanks so much! Have a great day too.',
+        tipRu: 'Короткое “Have a great day too” звучит тепло и завершает диалог на дружелюбной ноте.'
       }
     ]
   },
   {
-    id: 'hotel-checkin-02',
-    title: 'Ранний заезд в отель',
-    category: 'Путешествия и быт',
-    durationSec: 150,
-    level: 'A2–B1',
+    id: 'hotel-luggage',
+    title: 'Отель и чемоданы',
+    level: 'A2',
+    durationSec: 180,
     steps: [
       {
-        id: 'hotel-luggage',
+        id: 'hotel-1',
         speaker: 'Администратор',
-        promptRu: 'Номер ещё убирают. Спроси, можно ли оставить чемоданы или заселиться пораньше.',
-        targetPhrase: 'Could we leave our bags here until check-in, or is an early room available?',
+        promptRu: 'Добро пожаловать! Заселение только в 15:00, но я могу помочь тебе с багажом.',
+        targetPhrase: 'Could I leave my bags here until check-in?',
         options: [
-          'Could we leave our bags here until check-in, or is an early room available?',
-          'We want put bags and take room now before time.',
-          'Is possible leave luggage or give key early?'
+          'Can my suitcase sleep here?',
+          'Could I leave my bags here until check-in?',
+          'Hold bags for me until later time.'
         ],
-        correctOption: 'Could we leave our bags here until check-in, or is an early room available?',
-        tipRu: '“Could we…?” поможет вежливо спросить на ресепшене. Можно объединить просьбу о багаже и вопрос о раннем заселении.'
+        correctOption: 'Could I leave my bags here until check-in?',
+        tipRu: 'Для чемоданов и сумок в живой речи чаще говорят “my bags” или “my luggage”.'
+      },
+      {
+        id: 'hotel-2',
+        speaker: 'Администратор',
+        promptRu: 'Конечно, оставляй у стойки. Подсказать, во сколько освободится твой номер?',
+        targetPhrase: 'Would an early check-in be possible today?',
+        options: [
+          'Would an early check-in be possible today?',
+          'Give room early because I tired.',
+          'Is my bed ready now or no?'
+        ],
+        correctOption: 'Would an early check-in be possible today?',
+        tipRu: 'Конструкция “Would ... be possible?” звучит мягко и уважительно на ресепшене.'
+      },
+      {
+        id: 'hotel-3',
+        speaker: 'Администратор',
+        promptRu: 'Да, комната будет готова к часу дня. Вот талон на багаж!',
+        targetPhrase: 'That works great for me, thank you!',
+        options: [
+          'I am agreeing with your hour.',
+          'Yes, okay, one hour.',
+          'That works great for me, thank you!'
+        ],
+        correctOption: 'That works great for me, thank you!',
+        tipRu: '“That works great for me” — универсальная фраза, чтобы сказать «мне это отлично подходит».'
       }
     ]
   }

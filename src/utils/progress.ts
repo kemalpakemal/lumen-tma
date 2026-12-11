@@ -1,22 +1,13 @@
 import type { LocalStats } from '../types/progress';
 
-export const STATS_KEY = 'lumen:stats:v2';
-export const ONBOARDED_KEY = 'lumen:onboarded:v1';
-export const GOAL_KEY = 'lumen:goal:v1';
-export const DAILY_GOAL_KEY = 'lumen:daily-goal:v1';
-export const REMINDER_SLOT_KEY = 'lumen:reminder-slot:v1';
-export const PLACEMENT_LEVEL_KEY = 'lumen:placement-level:v1';
+export const ONBOARDED_KEY = 'lumen_onboarded';
+export const GOAL_KEY = 'lumen_goal';
+export const DAILY_GOAL_KEY = 'lumen_daily_goal_minutes';
+export const REMINDER_SLOT_KEY = 'lumen_reminder_slot';
+export const PLACEMENT_LEVEL_KEY = 'lumen_placement_level';
+export const STATS_KEY = 'lumen_stats';
 
-const LEGACY_STORAGE_KEYS: Record<string, string> = {
-  [STATS_KEY]: 'saymint:stats:v2',
-  [ONBOARDED_KEY]: 'saymint:onboarded:v1',
-  [GOAL_KEY]: 'saymint:goal:v1',
-  [DAILY_GOAL_KEY]: 'saymint:daily-goal:v1',
-  [REMINDER_SLOT_KEY]: 'saymint:reminder-slot:v1',
-  [PLACEMENT_LEVEL_KEY]: 'saymint:placement-level:v1'
-};
-
-export const EMPTY_STATS: LocalStats = {
+const DEFAULT_STATS: LocalStats = {
   xp: 0,
   streak: 0,
   lastCompletedDate: null,
@@ -25,72 +16,130 @@ export const EMPTY_STATS: LocalStats = {
   dailyMinutesByDate: {}
 };
 
-export function readStorage(key: string) {
+export function readStorage(key: string): string | null {
   try {
-    const value = window.localStorage.getItem(key);
-    const legacyKey = LEGACY_STORAGE_KEYS[key];
-    if (value !== null) {
-      if (legacyKey) window.localStorage.removeItem(legacyKey);
-      return value;
-    }
-
-    if (!legacyKey) return null;
-    const legacyValue = window.localStorage.getItem(legacyKey);
-    if (legacyValue !== null) {
-      window.localStorage.setItem(key, legacyValue);
-      window.localStorage.removeItem(legacyKey);
-    }
-    return legacyValue;
+    return window.localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-export function saveStorage(key: string, value: string) {
+export function saveStorage(key: string, value: string): void {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // The lesson remains usable if Telegram or the browser blocks local storage.
+    // Ignore storage quota or private-mode restrictions.
   }
 }
 
 export function readStats(): LocalStats {
   const raw = readStorage(STATS_KEY);
-  if (!raw) return EMPTY_STATS;
+  if (!raw) return { ...DEFAULT_STATS, completedLessonIds: [], completedDates: [], dailyMinutesByDate: {} };
   try {
-    const value = JSON.parse(raw) as Partial<LocalStats>;
+    const parsed = JSON.parse(raw) as Partial<LocalStats>;
     return {
-      xp: Number.isFinite(value.xp) ? Math.max(0, Number(value.xp)) : 0,
-      streak: Number.isFinite(value.streak) ? Math.max(0, Number(value.streak)) : 0,
-      lastCompletedDate: typeof value.lastCompletedDate === 'string' ? value.lastCompletedDate : null,
-      completedLessonIds: Array.isArray(value.completedLessonIds) ? value.completedLessonIds.filter((id): id is string => typeof id === 'string') : [],
-      completedDates: Array.isArray(value.completedDates) ? value.completedDates.filter((date): date is string => typeof date === 'string').slice(-90) : [],
-      dailyMinutesByDate: value.dailyMinutesByDate && typeof value.dailyMinutesByDate === 'object'
-        ? Object.fromEntries(Object.entries(value.dailyMinutesByDate).filter(([, minutes]) => Number.isFinite(minutes) && Number(minutes) >= 0).slice(-90))
-        : {}
+      xp: typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? parsed.xp : 0,
+      streak: typeof parsed.streak === 'number' && Number.isFinite(parsed.streak) ? parsed.streak : 0,
+      lastCompletedDate: typeof parsed.lastCompletedDate === 'string' ? parsed.lastCompletedDate : null,
+      completedLessonIds: Array.isArray(parsed.completedLessonIds)
+        ? parsed.completedLessonIds.filter((item): item is string => typeof item === 'string')
+        : [],
+      completedDates: Array.isArray(parsed.completedDates)
+        ? parsed.completedDates.filter((item): item is string => typeof item === 'string')
+        : [],
+      dailyMinutesByDate:
+        parsed.dailyMinutesByDate && typeof parsed.dailyMinutesByDate === 'object'
+          ? Object.fromEntries(
+              Object.entries(parsed.dailyMinutesByDate).filter(
+                (entry): entry is [string, number] =>
+                  typeof entry[0] === 'string' && typeof entry[1] === 'number' && Number.isFinite(entry[1])
+              )
+            )
+          : {}
     };
   } catch {
-    return EMPTY_STATS;
+    return { ...DEFAULT_STATS, completedLessonIds: [], completedDates: [], dailyMinutesByDate: {} };
   }
 }
 
-export function dateKey(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+export function dateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
-export function russianDayCount(value: number) {
-  const lastTwo = value % 100;
-  if (lastTwo >= 11 && lastTwo <= 14) return 'дней';
-  const last = value % 10;
+export function russianDayCount(count: number): string {
+  const abs = Math.abs(count) % 100;
+  const last = abs % 10;
+  if (abs >= 11 && abs <= 19) return 'дней';
   if (last === 1) return 'день';
   if (last >= 2 && last <= 4) return 'дня';
   return 'дней';
 }
 
-export function russianMinuteCount(seconds: number) {
-  const value = Math.ceil(seconds / 60);
-  const lastTwo = value % 100;
-  const last = value % 10;
-  const unit = lastTwo >= 11 && lastTwo <= 14 ? 'минут' : last === 1 ? 'минута' : last >= 2 && last <= 4 ? 'минуты' : 'минут';
-  return `${value} ${unit}`;
+export function russianMinuteCount(durationSec: number): string {
+  const minutes = Math.max(1, Math.ceil(durationSec / 60));
+  const abs = minutes % 100;
+  const last = abs % 10;
+  if (abs >= 11 && abs <= 19) return `${minutes} минут`;
+  if (last === 1) return `${minutes} минута`;
+  if (last >= 2 && last <= 4) return `${minutes} минуты`;
+  return `${minutes} минут`;
+}
+
+export function phraseWordMatch(target: string, heard: string): number {
+  const normalize = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/’/g, "'")
+      .replace(/[^a-z' ]+/g, ' ')
+      .split(/[ \t\r\n]+/)
+      .filter(Boolean);
+  const targetWords = normalize(target);
+  const heardWords = new Set(normalize(heard));
+  if (!targetWords.length) return 0;
+  return Math.round((targetWords.filter((word) => heardWords.has(word)).length / targetWords.length) * 100);
+}
+
+export function applyLessonCompletion(
+  current: LocalStats,
+  lessonId: string,
+  durationSec: number,
+  now: Date
+): LocalStats {
+  const todayString = dateKey(now);
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayString = dateKey(yesterday);
+
+  const completedLessonIds = Array.from(new Set([...current.completedLessonIds, lessonId]));
+  const completedDates = Array.from(new Set([...current.completedDates, todayString])).slice(-90);
+  const dailyMinutesByDate = {
+    ...current.dailyMinutesByDate,
+    [todayString]: (current.dailyMinutesByDate[todayString] ?? 0) + Math.max(1, Math.ceil(durationSec / 60))
+  };
+  const recentDailyMinutes = Object.fromEntries(
+    Object.entries(dailyMinutesByDate)
+      .sort(([first], [second]) => first.localeCompare(second))
+      .slice(-90)
+  );
+
+  if (current.lastCompletedDate === todayString) {
+    return {
+      ...current,
+      completedLessonIds,
+      completedDates,
+      dailyMinutesByDate: recentDailyMinutes
+    };
+  }
+
+  return {
+    ...current,
+    streak: current.lastCompletedDate === yesterdayString ? current.streak + 1 : 1,
+    lastCompletedDate: todayString,
+    completedLessonIds,
+    completedDates,
+    dailyMinutesByDate: recentDailyMinutes
+  };
 }

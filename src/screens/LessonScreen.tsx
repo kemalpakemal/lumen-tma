@@ -1,6 +1,7 @@
-import type { Lesson, LessonStep } from '../data/lessons';
 import { Button as TelegramButton } from '@telegram-apps/telegram-ui';
+import { ArtworkIcon, SceneBanner } from '../components/AssetArt';
 import { Icon } from '../components/Icon';
+import type { Lesson, LessonStep } from '../data/lessons';
 import { russianMinuteCount } from '../utils/progress';
 
 interface LessonScreenProps {
@@ -48,6 +49,8 @@ export function LessonScreen({
   onPlay,
   onToggleListening
 }: LessonScreenProps) {
+  const scene = lesson.id === 'hotel-luggage' ? 'hotel' : 'cafe';
+
   return (
     <section className="lesson-screen lesson-screen--focus" aria-labelledby="lesson-title">
       <header className="lesson-topbar">
@@ -68,7 +71,7 @@ export function LessonScreen({
         </div>
         <span className="heart-pill" aria-label={'Осталось попыток: ' + attemptsLeft}>
           <span>{attemptsLeft}</span>
-          <Icon name="heart" />
+          <ArtworkIcon name="heart" size={18} />
         </span>
       </header>
 
@@ -80,6 +83,10 @@ export function LessonScreen({
         <div className="dialog-meta">
           <span>{lesson.title} · {lesson.level}</span>
           <span>Шаг {stepIndex + 1}/{lesson.steps.length} · {russianMinuteCount(lesson.durationSec)}</span>
+        </div>
+
+        <div className="dialog-scene">
+          <SceneBanner scene={scene} />
         </div>
 
         <div className="dialog-turn">
@@ -124,7 +131,7 @@ export function LessonScreen({
       <div className="voice-practice">
         {speechSynthesisAvailable && (
           <button className="utility-button" type="button" onClick={onPlay}>
-            <Icon name="volume" /> Слушать
+            <ArtworkIcon name="volume" size={18} /> Слушать
           </button>
         )}
         {speechRecognitionAvailable && (
@@ -134,7 +141,7 @@ export function LessonScreen({
             onClick={onToggleListening}
             aria-pressed={listening}
           >
-            <Icon name="mic" /> {listening ? 'Стоп' : 'Произнести'}
+            <ArtworkIcon name={listening ? 'mic-active' : 'mic'} size={18} /> {listening ? 'Стоп' : 'Произнести'}
           </button>
         )}
         {!speechRecognitionAvailable && (
