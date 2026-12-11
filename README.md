@@ -1,27 +1,31 @@
 # Lumen
 
-Mobile-first Telegram Mini App for short English speaking practice. Lumen uses a focused indigo, mint, and amber palette, quiet surfaces, line icons, and an iOS-inspired layout.
+**Заговорите увереннее в обычных жизненных ситуациях.**
 
-## Start locally
+Lumen — мини-приложение Telegram для практики разговорного английского. Здесь вы тренируетесь на коротких диалогах из жизни: заказать кофе, заселиться в отель, вежливо задать нужный вопрос. Выберите ответ, разберите полезную фразу и двигайтесь дальше — шаг за шагом и в своём темпе.
 
-Use Node.js 20 or newer. In PowerShell, first change into the project folder, then install dependencies and start Vite:
+Выберите цель и комфортный темп занятий. Lumen отмечает завершённые уроки и прогресс, чтобы было видно, как короткая регулярная практика складывается в результат.
+
+## Что умеет Lumen
+
+- Проводит через короткое знакомство с приложением и помогает выбрать цель и уровень.
+- Предлагает разговорные сценарии с полезными фразами, вариантами ответа и понятными подсказками.
+- Показывает прогресс, завершённые уроки, серию занятий и заработанные XP.
+- Поддерживает озвучивание фраз и, если это умеет браузер, распознавание речи.
+- Подстраивает светлую и тёмную тему под настройки Telegram.
+- Работает на мобильных экранах и поддерживает управление с клавиатуры.
+
+## Запустить на компьютере
+
+Нужен Node.js 20 или новее. Откройте PowerShell в папке проекта и выполните:
 
 ```powershell
-Set-Location -LiteralPath 'D:\ChatGPT CODEX\Lumen'
 npm install
 npm run dev
 ```
 
-Open the `Local` URL printed by Vite, usually `http://localhost:5173/`. Running `npm` from `C:\Users\Kemal` will not find this project's `package.json`.
+Откройте локальный адрес, который покажет Vite — обычно `http://localhost:5173/`. В Windows можно запустить `start-lumen.bat` двойным щелчком.
 
-For a one-click local start on Windows, double-click `start-lumen.bat` in this folder and open the `Local` URL shown in its window.
+## Текущий статус
 
-## What is included
-
-- Five-step onboarding with a daily goal and reminder preference, plus two short conversation scenarios.
-- Home dashboard with daily progress ring and lesson path, active lesson, streak calendar and XP screen, and a language-partner discovery screen.
-- Responsive light and dark themes with Telegram theme synchronization.
-- Answer feedback, optional speech playback and browser speech recognition, Telegram haptic feedback, and a theme-matched Telegram MainButton.
-- Keyboard-operable controls, visible focus, live feedback, reduced-motion support, and safe-area spacing.
-
-XP, streak, lesson completion, and onboarding are stored in browser storage so the screens can be tried without a backend. Client-side progress is not authoritative. The partner cards are sample profiles and their chat action is a preview notice. Telegram `initData` verification, persistent accounts, Stars payments, referrals, and the PostgreSQL API from the supplied specification remain to be connected.
+Lumen сейчас — интерактивный прототип. Настройки и прогресс хранятся в браузере на этом устройстве и не синхронизируются между устройствами. Уведомления пока не отправляются, профили собеседников демонстрационные, а переписка с ними ещё не подключена.
