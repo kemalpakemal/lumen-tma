@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Onboarding, type DailyGoalMinutes, type LearningGoal, type OnboardingPlan, type PlacementLevel, type ReminderSlot } from './components/Onboarding';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  Onboarding,
+  type DailyGoalMinutes,
+  type LearningGoal,
+  type OnboardingPlan,
+  type PlacementLevel,
+  type ReminderSlot
+} from './components/Onboarding';
 import { TabBar, type AppTab } from './components/TabBar';
 import { LESSONS, type Lesson } from './data/lessons';
 import { CompletionScreen } from './screens/CompletionScreen';
@@ -8,16 +15,32 @@ import { LessonScreen } from './screens/LessonScreen';
 import { PartnersScreen } from './screens/PartnersScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
 import type { LocalStats } from './types/progress';
-import { DAILY_GOAL_KEY, dateKey, GOAL_KEY, ONBOARDED_KEY, PLACEMENT_LEVEL_KEY, readStats, readStorage, REMINDER_SLOT_KEY, saveStorage, STATS_KEY } from './utils/progress';
+import {
+  DAILY_GOAL_KEY,
+  dateKey,
+  GOAL_KEY,
+  ONBOARDED_KEY,
+  PLACEMENT_LEVEL_KEY,
+  readStats,
+  readStorage,
+  REMINDER_SLOT_KEY,
+  saveStorage,
+  STATS_KEY
+} from './utils/progress';
 
 type Screen = 'onboarding' | 'home' | 'lesson' | 'complete' | 'progress' | 'partners';
 
-const SPEECH_RECOGNITION = typeof window === 'undefined'
-  ? undefined
-  : window.SpeechRecognition ?? window.webkitSpeechRecognition;
+const SPEECH_RECOGNITION =
+  typeof window === 'undefined' ? undefined : window.SpeechRecognition ?? window.webkitSpeechRecognition;
 
 function phraseWordMatch(target: string, heard: string) {
-  const normalize = (text: string) => text.toLowerCase().replace(/’/g, "'").replace(/[^a-z' ]+/g, ' ').split(/\s+/).filter(Boolean);
+  const normalize = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/’/g, "'")
+      .replace(/[^a-z' ]+/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
   const targetWords = normalize(target);
   const heardWords = new Set(normalize(heard));
   if (!targetWords.length) return 0;
@@ -32,8 +55,9 @@ function playPhrase(text: string) {
   utterance.lang = 'en-US';
   utterance.rate = 0.94;
   const voices = synth.getVoices();
-  const voice = voices.find((item) => item.lang.toLowerCase() === 'en-us')
-    ?? voices.find((item) => item.lang.toLowerCase().startsWith('en-'));
+  const voice =
+    voices.find((item) => item.lang.toLowerCase() === 'en-us') ??
+    voices.find((item) => item.lang.toLowerCase().startsWith('en-'));
   if (voice) utterance.voice = voice;
   synth.speak(utterance);
 }
@@ -60,8 +84,9 @@ function App() {
     updateTelegram();
     return () => window.removeEventListener('telegram-web-app-ready', updateTelegram);
   }, []);
+
   const firstName = telegram?.initDataUnsafe?.user?.first_name ?? '';
-  const [screen, setScreen] = useState<Screen>(() => readStorage(ONBOARDED_KEY) === '1' ? 'home' : 'onboarding');
+  const [screen, setScreen] = useState<Screen>(() => (readStorage(ONBOARDED_KEY) === '1' ? 'home' : 'onboarding'));
   const [goal, setGoal] = useState<LearningGoal | null>(() => {
     const saved = readStorage(GOAL_KEY);
     return saved === 'travel' || saved === 'work' || saved === 'small_talk' ? saved : null;
@@ -74,6 +99,7 @@ function App() {
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  const [mistakes, setMistakes] = useState(0);
   const [heard, setHeard] = useState<string | null>(null);
   const [heardMatch, setHeardMatch] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
@@ -81,6 +107,11 @@ function App() {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const awardedAnswerRef = useRef(false);
   const advanceLockRef = useRef(false);
+  const mainContentRef = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (mainContentRef.current) mainContentRef.current.scrollTop = 0;
+  }, [screen, lesson?.id, stepIndex]);
 
   const handleLessonBack = useCallback(() => setScreen('home'), []);
 
@@ -171,6 +202,7 @@ function App() {
     setHeard(null);
     setHeardMatch(null);
     setMicMessage(null);
+    setMistakes(0);
     setLesson(nextLesson);
     setStepIndex(0);
     setSelected(null);
@@ -203,6 +235,7 @@ function App() {
       setStats((current) => ({ ...current, xp: current.xp + 25 }));
       telegram?.HapticFeedback?.notificationOccurred('success');
     } else if (option !== step.correctOption) {
+      setMistakes((current) => Math.min(3, current + 1));
       telegram?.HapticFeedback?.notificationOccurred('error');
     }
   };
@@ -229,7 +262,11 @@ function App() {
         ...current.dailyMinutesByDate,
         [todayString]: (current.dailyMinutesByDate[todayString] ?? 0) + Math.max(1, Math.ceil(lesson.durationSec / 60))
       };
-      const recentDailyMinutes = Object.fromEntries(Object.entries(dailyMinutesByDate).sort(([first], [second]) => first.localeCompare(second)).slice(-90));
+      const recentDailyMinutes = Object.fromEntries(
+        Object.entries(dailyMinutesByDate)
+          .sort(([first], [second]) => first.localeCompare(second))
+          .slice(-90)
+      );
       if (current.lastCompletedDate === todayString) {
         return { ...current, completedLessonIds, completedDates, dailyMinutesByDate: recentDailyMinutes };
       }
@@ -283,7 +320,7 @@ function App() {
       telegram?.HapticFeedback?.notificationOccurred(match >= 70 ? 'success' : 'warning');
     };
     recognition.onerror = () => {
-      setMicMessage('Микрофон не открылся. Проверьте разрешение и попробуйте ещё раз.');
+      setMicMessage('Микрофон не открылся. Проверь разрешение и попробуй ещё раз.');
       setListening(false);
     };
     recognition.onend = () => {
@@ -300,7 +337,7 @@ function App() {
     } catch {
       setListening(false);
       recognitionRef.current = null;
-      setMicMessage('Не получилось запустить микрофон. Можно продолжить по вариантам ответа.');
+      setMicMessage('Не получилось запустить микрофон. Продолжай по вариантам ответа.');
     }
   };
 
@@ -338,10 +375,11 @@ function App() {
   return (
     <div className="app-root app-root--first-pass">
       <div className="app-container">
-        <main className={`main-content${screen === 'lesson' ? ' main-content--lesson' : ''}`}>
+        <main ref={mainContentRef} className={`main-content${screen === 'lesson' ? ' main-content--lesson' : ''}`}>
           {screen === 'home' && (
             <HomeScreen
               firstName={firstName}
+              goal={goal}
               stats={stats}
               dailyGoalMinutes={dailyGoalMinutes}
               onStartLesson={startLesson}
@@ -360,6 +398,7 @@ function App() {
               selected={selected}
               isCorrect={isCorrect}
               progress={progress}
+              attemptsLeft={Math.max(0, 3 - mistakes)}
               listening={listening}
               speechSynthesisAvailable={'speechSynthesis' in window}
               speechRecognitionAvailable={Boolean(SPEECH_RECOGNITION)}
