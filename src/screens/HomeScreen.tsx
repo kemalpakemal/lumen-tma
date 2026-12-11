@@ -143,7 +143,7 @@ export function HomeScreen({
 
         <TelegramButton
           className="button button--on-dark"
-          mode="plain"
+          mode="filled"
           size="l"
           type="button"
           after={<Icon name="arrow-right" />}
