@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Icon, type IconName } from '../components/Icon';
 import type { LocalStats } from '../types/progress';
 import { dateKey, russianDayCount } from '../utils/progress';
@@ -16,9 +16,11 @@ function currentWeek() {
   });
 }
 
-type AchievementTone = 'violet' | 'mint' | 'amber' | 'coral';
+type PerfTab = 'streak' | 'xp' | 'lessons';
+type CardTone = 'pink' | 'lime' | 'mint' | 'yellow';
 
 export function ProgressScreen({ stats }: { stats: LocalStats }) {
+  const [perfTab, setPerfTab] = useState<PerfTab>('xp');
   const level = Math.floor(stats.xp / 200) + 1;
   const xpInLevel = stats.xp % 200;
   const xpProgress = Math.round((xpInLevel / 200) * 100);
@@ -31,64 +33,89 @@ export function ProgressScreen({ stats }: { stats: LocalStats }) {
     detail: string;
     earned: boolean;
     icon: IconName;
-    tone: AchievementTone;
+    tone: CardTone;
   }[] = [
-    {
-      title: 'Первый диалог',
-      detail: 'Начало положено',
-      earned: stats.completedLessonIds.length > 0,
-      icon: 'spark',
-      tone: 'violet'
-    },
-    {
-      title: 'Три дня подряд',
-      detail: 'Ритм становится привычкой',
-      earned: stats.streak >= 3,
-      icon: 'flame',
-      tone: 'amber'
-    },
-    {
-      title: '100 XP',
-      detail: 'За точные ответы',
-      earned: stats.xp >= 100,
-      icon: 'bolt',
-      tone: 'mint'
-    },
-    {
-      title: 'Неделя практики',
-      detail: 'Семь дней в движении',
-      earned: stats.streak >= 7,
-      icon: 'sun',
-      tone: 'coral'
-    }
+    { title: 'Первый диалог', detail: 'Начало положено', earned: stats.completedLessonIds.length > 0, icon: 'spark', tone: 'pink' },
+    { title: '100 XP', detail: 'За точные ответы', earned: stats.xp >= 100, icon: 'bolt', tone: 'lime' },
+    { title: 'Три дня подряд', detail: 'Ритм в привычку', earned: stats.streak >= 3, icon: 'flame', tone: 'yellow' },
+    { title: 'Неделя практики', detail: '7 дней движения', earned: stats.streak >= 7, icon: 'sun', tone: 'mint' }
   ];
 
-  const xpStyle: CSSProperties & { '--xp-progress': string } = { '--xp-progress': `${xpProgress}%` };
+  const xpStyle: CSSProperties & { '--xp-progress': string } = { '--xp-progress': xpProgress + '%' };
+  const heroValue =
+    perfTab === 'xp'
+      ? stats.xp + ' XP'
+      : perfTab === 'streak'
+        ? stats.streak + ' ' + russianDayCount(stats.streak)
+        : stats.completedLessonIds.length + ' урок(ов)';
 
   return (
     <section className="progress-screen" aria-labelledby="progress-title">
       <header className="page-heading">
         <p className="eyebrow">Твоя динамика</p>
         <h1 id="progress-title">Прогресс</h1>
-        <p>Каждый короткий разговор приближает к свободной речи.</p>
+        <p>Следи за серией, уровнем и открытыми наградами.</p>
       </header>
 
-      <section className="streak-card" aria-labelledby="streak-title">
-        <div className="streak-card__visual" aria-hidden="true"><Icon name="flame" /></div>
-        <div className="streak-card__copy">
-          <p className="eyebrow">Текущая серия</p>
-          <h2 id="streak-title">{stats.streak} {russianDayCount(stats.streak)}</h2>
-          <p>{stats.lastCompletedDate === todayKey ? 'Сегодня ты уже позанимался(ась).' : 'Один диалог сегодня сохранит твой ритм.'}</p>
+      <section className="perf-card" aria-label="Статистика">
+        <div className="perf-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={perfTab === 'xp'}
+            className={'perf-tab' + (perfTab === 'xp' ? ' perf-tab--active' : '')}
+            onClick={() => setPerfTab('xp')}
+          >
+            <span className="perf-dot" aria-hidden="true" /> Опыт
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={perfTab === 'streak'}
+            className={'perf-tab' + (perfTab === 'streak' ? ' perf-tab--active' : '')}
+            onClick={() => setPerfTab('streak')}
+          >
+            Серия
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={perfTab === 'lessons'}
+            className={'perf-tab' + (perfTab === 'lessons' ? ' perf-tab--active' : '')}
+            onClick={() => setPerfTab('lessons')}
+          >
+            Уроки
+          </button>
+        </div>
+
+        <div className="perf-hero">
+          <div>
+            <p className="eyebrow" style={{ color: 'rgba(255,255,255,0.75)' }}>Уровень {level}</p>
+            <p className="perf-hero__num">{heroValue}</p>
+          </div>
+          <span className="perf-hero__pill">{xpProgress}% к ур. {level + 1}</span>
+        </div>
+
+        <div
+          className="perf-bar"
+          style={xpStyle}
+          role="progressbar"
+          aria-label="Опыт до следующего уровня"
+          aria-valuenow={xpInLevel}
+          aria-valuemin={0}
+          aria-valuemax={200}
+        >
+          <span />
         </div>
       </section>
 
       <section className="week-card surface" aria-labelledby="week-title">
         <div className="section-title-row">
           <div>
-            <p className="eyebrow">За неделю</p>
-            <h2 id="week-title">Твой календарь</h2>
+            <p className="eyebrow">Эта неделя</p>
+            <h2 id="week-title">Календарь практики</h2>
           </div>
-          <span className="week-total">{weeklyCount} занятий</span>
+          <span className="week-total">{weeklyCount} дн.</span>
         </div>
         <ol className="week-grid">
           {days.map((day) => {
@@ -96,7 +123,10 @@ export function ProgressScreen({ stats }: { stats: LocalStats }) {
             const completed = stats.completedDates.includes(key);
             const isToday = key === todayKey;
             return (
-              <li className={`week-day${completed ? ' week-day--done' : ''}${isToday ? ' week-day--today' : ''}`} key={key}>
+              <li
+                className={'week-day' + (completed ? ' week-day--done' : '') + (isToday ? ' week-day--today' : '')}
+                key={key}
+              >
                 <span className="week-day__name">
                   {new Intl.DateTimeFormat('ru-RU', { weekday: 'short' }).format(day).replace('.', '')}
                 </span>
@@ -109,28 +139,6 @@ export function ProgressScreen({ stats }: { stats: LocalStats }) {
         </ol>
       </section>
 
-      <section className="level-card surface" aria-labelledby="level-title">
-        <div className="level-card__top">
-          <div>
-            <p className="eyebrow">Твой уровень</p>
-            <h2 id="level-title">Уровень {level}</h2>
-          </div>
-          <span className="level-badge">{stats.xp} XP</span>
-        </div>
-        <div
-          className="level-progress"
-          style={xpStyle}
-          role="progressbar"
-          aria-label="Опыт до следующего уровня"
-          aria-valuenow={xpInLevel}
-          aria-valuemin={0}
-          aria-valuemax={200}
-        >
-          <span />
-        </div>
-        <p className="level-card__hint">Ещё {200 - xpInLevel} XP до уровня {level + 1}</p>
-      </section>
-
       <section className="achievement-section" aria-labelledby="achievement-title">
         <div className="section-title-row">
           <div>
@@ -141,17 +149,18 @@ export function ProgressScreen({ stats }: { stats: LocalStats }) {
         <ul className="achievement-grid">
           {achievements.map((achievement) => (
             <li
-              className={`achievement-card achievement-card--${achievement.tone}${achievement.earned ? ' achievement-card--earned' : ''}`}
+              className={
+                'achievement-card achievement-card--' +
+                achievement.tone +
+                (achievement.earned ? ' achievement-card--earned' : '')
+              }
               key={achievement.title}
             >
-              <div>
-                <div className="achievement-card__handle" aria-hidden="true" />
-                <div className="achievement-card__top">
-                  <span className="achievement-card__icon"><Icon name={achievement.icon} /></span>
-                  <span className="achievement-card__state" aria-hidden="true">
-                    {achievement.earned ? '✓' : '○'}
-                  </span>
-                </div>
+              <div className="achievement-card__top">
+                <span className="achievement-card__icon"><Icon name={achievement.icon} /></span>
+                <span className="achievement-card__state" aria-hidden="true">
+                  {achievement.earned ? '✓' : '○'}
+                </span>
               </div>
               <div className="achievement-card__copy">
                 <strong>{achievement.title}</strong>

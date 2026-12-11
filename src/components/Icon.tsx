@@ -14,7 +14,9 @@ export type IconName =
   | 'volume'
   | 'mic'
   | 'globe'
-  | 'clock';
+  | 'clock'
+  | 'heart'
+  | 'dots';
 
 const paths: Record<IconName, ReactNode> = {
   flame: (
@@ -75,12 +77,20 @@ const paths: Record<IconName, ReactNode> = {
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3 2" />
     </>
+  ),
+  heart: <path d="M12 20.5s-7-4.5-7-9.8A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7 3.1c0 5.3-7 9.8-7 9.8Z" />,
+  dots: (
+    <>
+      <circle cx="6" cy="12" r="1.4" />
+      <circle cx="12" cy="12" r="1.4" />
+      <circle cx="18" cy="12" r="1.4" />
+    </>
   )
 };
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
-    <svg className={className ? `icon ${className}` : 'icon'} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg className={className ? 'icon ' + className : 'icon'} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       {paths[name]}
     </svg>
   );

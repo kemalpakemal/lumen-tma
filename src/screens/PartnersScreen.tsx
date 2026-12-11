@@ -36,7 +36,7 @@ export function PartnersScreen() {
           const count = filterPartners(item).length;
           return (
             <button
-              className={`filter-chip${filter === item ? ' filter-chip--selected' : ''}`}
+              className={'filter-chip' + (filter === item ? ' filter-chip--selected' : '')}
               type="button"
               aria-pressed={filter === item}
               key={item}
@@ -49,28 +49,27 @@ export function PartnersScreen() {
         })}
       </div>
 
-      <p className="partner-caption">Примеры профилей</p>
       <ul className="partner-list">
         {visiblePartners.map((partner, index) => (
-          <li className={`partner-card partner-card--tone-${index + 1} surface`} key={partner.name}>
+          <li className={'partner-card partner-card--tone-' + (index + 1)} key={partner.name}>
             <div className="partner-card__main">
-              <div className="partner-avatar" aria-hidden="true"><span>{partner.initials}</span></div>
+              <div className="partner-avatar" aria-hidden="true">{partner.initials}</div>
               <div className="partner-card__info">
                 <div className="partner-card__name-row">
                   <h2>{partner.name}</h2>
                   <span className="partner-level">{partner.level}</span>
                 </div>
-                <p className="partner-card__country">{partner.country} <span aria-hidden="true">·</span> {partner.language}</p>
+                <p className="partner-card__country">{partner.country} · {partner.language}</p>
                 <p className="partner-card__topic">{partner.topic}</p>
               </div>
             </div>
             <TelegramButton
-              className="button button--primary partner-card__action"
+              className="button partner-card__action"
               mode="filled"
               size="m"
               type="button"
               stretched
-              onClick={() => setNotice(`Чат с ${partner.name} скоро откроется.`)}
+              onClick={() => setNotice('Чат с ' + partner.name + ' скоро откроется.')}
             >
               Начать чат
             </TelegramButton>

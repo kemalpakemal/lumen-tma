@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Onboarding,
   type DailyGoalMinutes,
@@ -107,11 +107,6 @@ function App() {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const awardedAnswerRef = useRef(false);
   const advanceLockRef = useRef(false);
-  const mainContentRef = useRef<HTMLElement | null>(null);
-
-  useLayoutEffect(() => {
-    if (mainContentRef.current) mainContentRef.current.scrollTop = 0;
-  }, [screen, lesson?.id, stepIndex]);
 
   const handleLessonBack = useCallback(() => setScreen('home'), []);
 
@@ -121,7 +116,7 @@ function App() {
 
   useEffect(() => {
     const applyTheme = () => {
-      document.documentElement.dataset.theme = telegram?.colorScheme ?? 'light';
+      document.documentElement.dataset.theme = telegram?.colorScheme ?? 'dark';
       const canvas = getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim();
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
       telegram?.setHeaderColor?.(canvas);
@@ -132,8 +127,8 @@ function App() {
       const safe = telegram?.safeAreaInset;
       const content = telegram?.contentSafeAreaInset;
       for (const side of ['top', 'right', 'bottom', 'left'] as const) {
-        document.documentElement.style.setProperty(`--telegram-safe-area-${side}`, `${safe?.[side] ?? 0}px`);
-        document.documentElement.style.setProperty(`--telegram-content-safe-area-${side}`, `${content?.[side] ?? 0}px`);
+        document.documentElement.style.setProperty('--telegram-safe-area-' + side, (safe?.[side] ?? 0) + 'px');
+        document.documentElement.style.setProperty('--telegram-content-safe-area-' + side, (content?.[side] ?? 0) + 'px');
       }
     };
     applyTheme();
@@ -288,9 +283,9 @@ function App() {
     if (screen === 'lesson' && isCorrect) {
       mainButton.setParams?.({
         color: getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim(),
-        text_color: getComputedStyle(document.documentElement).getPropertyValue('--text-on-primary').trim()
+        text_color: getComputedStyle(document.documentElement).getPropertyValue('--text-on-lime').trim()
       });
-      mainButton.setText(stepIndex + 1 < (lesson?.steps.length ?? 0) ? 'Следующая реплика' : 'Завершить урок');
+      mainButton.setText(stepIndex + 1 < (lesson?.steps.length ?? 0) ? 'Дальше' : 'Завершить урок');
       mainButton.show();
       mainButton.onClick(handleNext);
       return () => mainButton.offClick(handleNext);
@@ -337,7 +332,7 @@ function App() {
     } catch {
       setListening(false);
       recognitionRef.current = null;
-      setMicMessage('Не получилось запустить микрофон. Продолжай по вариантам ответа.');
+      setMicMessage('Не получилось запустить микрофон. Выбирай вариант ответа.');
     }
   };
 
@@ -375,7 +370,7 @@ function App() {
   return (
     <div className="app-root app-root--first-pass">
       <div className="app-container">
-        <main ref={mainContentRef} className={`main-content${screen === 'lesson' ? ' main-content--lesson' : ''}`}>
+        <main className={'main-content' + (screen === 'lesson' ? ' main-content--lesson' : '')}>
           {screen === 'home' && (
             <HomeScreen
               firstName={firstName}

@@ -4,7 +4,7 @@ const TABS: { id: AppTab; label: string }[] = [
   { id: 'home', label: 'Путь' },
   { id: 'lesson', label: 'Практика' },
   { id: 'progress', label: 'Прогресс' },
-  { id: 'partners', label: 'Партнёры' }
+  { id: 'partners', label: 'Люди' }
 ];
 
 function TabGlyph({ name }: { name: AppTab }) {
@@ -44,7 +44,7 @@ export function TabBar({ selected, onSelect }: { selected: AppTab; onSelect: (ta
     <nav className="tab-bar" aria-label="Главная навигация">
       {TABS.map((tab) => (
         <button
-          className={`tab-item${selected === tab.id ? ' tab-item--selected' : ''}`}
+          className={'tab-item' + (selected === tab.id ? ' tab-item--selected' : '')}
           type="button"
           key={tab.id}
           aria-current={selected === tab.id ? 'page' : undefined}

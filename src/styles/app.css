@@ -29,9 +29,9 @@ button {
 
 button:focus-visible,
 input:focus-visible + span,
-.setup-choice:has(input:focus-visible),
+.choice-node:has(input:focus-visible),
 .answer:has(input:focus-visible) {
-  outline: 2px solid var(--accent-primary-ink);
+  outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
 
@@ -48,13 +48,13 @@ input:focus-visible + span,
 }
 
 .icon {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 1.75;
+  stroke-width: 1.9;
 }
 
 .surface {
@@ -68,21 +68,14 @@ input:focus-visible + span,
   margin: 0;
   color: var(--text-secondary);
   font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  line-height: 1.35;
-}
-
-.wordmark {
-  margin: 0;
-  font-size: 16px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .button {
   display: inline-flex;
-  min-height: 50px;
+  min-height: 52px;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -90,8 +83,8 @@ input:focus-visible + span,
   border: 0;
   border-radius: var(--radius-control);
   font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   text-align: center;
   cursor: pointer;
   transition: background-color var(--motion-feedback), transform var(--motion-feedback), opacity var(--motion-feedback);
@@ -102,32 +95,28 @@ input:focus-visible + span,
 }
 
 .button:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-.button--primary {
+.button--primary,
+.button--lime {
   background: var(--accent-primary);
-  color: var(--text-on-primary);
+  color: var(--text-on-lime);
 }
 
-.button--primary:hover:not(:disabled) {
+.button--primary:hover:not(:disabled),
+.button--lime:hover:not(:disabled) {
   background: var(--accent-primary-hover);
 }
 
-.button--ink {
-  background: var(--text-primary);
-  color: var(--bg-card);
+.button--coral {
+  background: var(--accent-coral);
+  color: var(--text-on-coral);
 }
 
-.button--on-dark {
-  background: #FFFFFF;
-  color: #181326;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
-}
-
-.button--on-dark:hover {
-  background: #F4EFFC;
+.button--coral:hover:not(:disabled) {
+  background: var(--accent-coral-hover);
 }
 
 .button--quiet {
@@ -140,15 +129,27 @@ input:focus-visible + span,
   width: 100%;
 }
 
-.inline-link,
 .text-button {
-  min-height: 40px;
-  padding: 8px 4px;
+  min-height: 36px;
+  padding: 6px 8px;
   border: 0;
   background: none;
-  color: var(--accent-primary-ink);
+  color: var(--text-secondary);
   font-size: 13px;
-  font-weight: 630;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.circle-btn {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--text-primary);
   cursor: pointer;
 }
 

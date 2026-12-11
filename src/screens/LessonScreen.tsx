@@ -26,12 +26,6 @@ interface LessonScreenProps {
   onToggleListening: () => void;
 }
 
-function attemptsLabel(count: number) {
-  if (count === 1) return '1 попытка';
-  if (count >= 2 && count <= 4) return `${count} попытки`;
-  return `${count} попыток`;
-}
-
 export function LessonScreen({
   lesson,
   step,
@@ -58,46 +52,64 @@ export function LessonScreen({
     <section className="lesson-screen lesson-screen--focus" aria-labelledby="lesson-title">
       <header className="lesson-topbar">
         {showWebBackButton && (
-          <button className="icon-button" type="button" onClick={onBack} aria-label="Вернуться на путь">
+          <button className="circle-btn" type="button" onClick={onBack} aria-label="Вернуться на путь">
             <Icon name="arrow-left" />
           </button>
         )}
-        <div className="lesson-topbar__progress">
-          <span className="lesson-topbar__title">{lesson.title}</span>
-          <progress className="lesson-progress" value={progress} max="100" aria-label={`Прогресс урока: ${progress}%`} />
+        <div
+          className="lesson-progress-track"
+          role="progressbar"
+          aria-label="Прогресс урока"
+          aria-valuenow={progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div className="lesson-progress-fill" style={{ width: progress + '%' }} />
         </div>
-        <span className="heart-indicator" aria-label={`Осталось попыток: ${attemptsLeft}`}>
-          {attemptsLabel(attemptsLeft)}
+        <span className="heart-pill" aria-label={'Осталось попыток: ' + attemptsLeft}>
+          <span>{attemptsLeft}</span>
+          <Icon name="heart" />
         </span>
       </header>
 
-      <div className="lesson-meta-row">
-        <span>{lesson.level}</span>
-        <span>{russianMinuteCount(lesson.durationSec)}</span>
-        <span className="lesson-meta-row__step">Шаг {stepIndex + 1} из {lesson.steps.length}</span>
-      </div>
+      <h1 className="lesson-heading" id="lesson-title">
+        Что ты ответишь в этой ситуации?
+      </h1>
 
-      <div className="lesson-prompt">
-        <div className="lesson-companion">
-          <span className="lesson-speaker" aria-hidden="true">
+      <div className="dialog-stage">
+        <div className="dialog-meta">
+          <span>{lesson.title} · {lesson.level}</span>
+          <span>Шаг {stepIndex + 1}/{lesson.steps.length} · {russianMinuteCount(lesson.durationSec)}</span>
+        </div>
+
+        <div className="dialog-turn">
+          <span className="dialog-avatar" aria-hidden="true">
             {step.speaker.trim().slice(0, 1).toLocaleUpperCase()}
           </span>
-          <span>{step.speaker}</span>
+          <div className="dialog-bubble">
+            {step.promptRu}
+          </div>
         </div>
-        <h1 id="lesson-title">{step.promptRu}</h1>
+
+        <div className="dialog-turn dialog-turn--user">
+          <span className="dialog-avatar" aria-hidden="true">Я</span>
+          <div className={'dialog-bubble' + (isCorrect ? ' dialog-bubble--filled' : '')}>
+            {selected ?? '_____ (выбери реплику ниже)'}
+          </div>
+        </div>
       </div>
 
       <fieldset className="answer-list">
-        <legend>Как ответить?</legend>
+        <legend>Выбери естественную фразу</legend>
         {step.options.map((option, index) => {
           const isSelected = selected === option;
           const isOptionCorrect = option === step.correctOption;
           const stateClass = isSelected ? (isOptionCorrect ? ' answer--correct' : ' answer--incorrect') : '';
           return (
-            <label className={`answer${stateClass}`} key={option}>
+            <label className={'answer' + stateClass} key={option}>
               <input
                 type="radio"
-                name={`answer-${step.id}`}
+                name={'answer-' + step.id}
                 value={option}
                 checked={isSelected}
                 onChange={() => onChoose(option)}
@@ -109,58 +121,55 @@ export function LessonScreen({
         })}
       </fieldset>
 
-      <section className="voice-practice" aria-labelledby="voice-practice-title">
-        <h2 className="voice-practice__label" id="voice-practice-title">Попробуй произнести</h2>
-        <div className="voice-practice__actions">
-          {speechSynthesisAvailable && (
-            <button className="utility-button" type="button" onClick={onPlay}>
-              <Icon name="volume" /> Слушать пример
-            </button>
-          )}
-          {speechRecognitionAvailable && (
-            <button
-              className={`utility-button${listening ? ' utility-button--active' : ''}`}
-              type="button"
-              onClick={onToggleListening}
-              aria-pressed={listening}
-            >
-              <Icon name="mic" /> {listening ? 'Остановить запись' : 'Сказать вслух'}
-            </button>
-          )}
-        </div>
+      <div className="voice-practice">
+        {speechSynthesisAvailable && (
+          <button className="utility-button" type="button" onClick={onPlay}>
+            <Icon name="volume" /> Слушать
+          </button>
+        )}
+        {speechRecognitionAvailable && (
+          <button
+            className={'utility-button' + (listening ? ' utility-button--active' : '')}
+            type="button"
+            onClick={onToggleListening}
+            aria-pressed={listening}
+          >
+            <Icon name="mic" /> {listening ? 'Стоп' : 'Произнести'}
+          </button>
+        )}
         {!speechRecognitionAvailable && (
-          <p className="voice-practice__note">Распознавание речи здесь недоступно. Продолжай по вариантам ответа.</p>
+          <p className="voice-practice__note">Голосовой ввод здесь недоступен — выбирай вариант ответа.</p>
         )}
         {heard && (
           <p className="voice-result" aria-live="polite">
-            Ты сказал(а): “{heard}” <span>Совпало слов: {heardMatch}%</span>
+            Ты сказал(а): “{heard}” · Совпало {heardMatch}%
           </p>
         )}
         {micMessage && <p className="voice-error" role="status">{micMessage}</p>}
-      </section>
+      </div>
 
       {selected && (
         <div
-          className={`answer-feedback${isCorrect ? ' answer-feedback--success' : ' answer-feedback--support'}`}
+          className={'answer-feedback ' + (isCorrect ? 'answer-feedback--success' : 'answer-feedback--support')}
           role="status"
           aria-live="polite"
           aria-atomic="true"
         >
-          <p className="answer-feedback__title">{isCorrect ? 'Да, звучит естественно.' : 'Попробуй ещё раз.'}</p>
+          <p className="answer-feedback__title">{isCorrect ? 'Отлично, звучит живо.' : 'Попробуй ещё раз.'}</p>
           <p>{step.tipRu}</p>
         </div>
       )}
 
       {isCorrect && showWebButton && (
         <TelegramButton
-          className="button button--primary button--wide lesson-next"
+          className="button button--lime button--wide lesson-next"
           mode="filled"
           size="l"
           type="button"
           after={<Icon name="arrow-right" />}
           onClick={onNext}
         >
-          {stepIndex + 1 < lesson.steps.length ? 'Следующая реплика' : 'Завершить урок'}
+          {stepIndex + 1 < lesson.steps.length ? 'Дальше' : 'Завершить урок'}
         </TelegramButton>
       )}
     </section>

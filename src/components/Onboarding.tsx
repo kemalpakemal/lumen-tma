@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon, type IconName } from './Icon';
+import { Illustration } from './Illustration';
 
 export type LearningGoal = 'travel' | 'work' | 'small_talk';
 export type DailyGoalMinutes = 5 | 10 | 15;
@@ -38,7 +39,7 @@ const REMINDERS: { value: ReminderSlot; title: string; detail: string }[] = [
   { value: 'none', title: 'Без напоминаний', detail: 'Открою приложение сам' }
 ];
 
-function ChoiceCard({
+function ConnectedChoice({
   name,
   value,
   checked,
@@ -58,16 +59,19 @@ function ChoiceCard({
   marker?: string;
 }) {
   return (
-    <label className={`setup-choice${checked ? ' setup-choice--selected' : ''}`}>
+    <label className={'choice-node' + (checked ? ' choice-node--selected' : '')}>
       <input type="radio" name={name} value={value} checked={checked} onChange={onChange} />
-      <span className="setup-choice__marker" aria-hidden="true">
+      <span className="choice-node__orb" aria-hidden="true">
         {icon ? <Icon name={icon} /> : marker}
       </span>
-      <span className="setup-choice__copy">
-        <span className="setup-choice__title">{title}</span>
-        {detail && <span className="setup-choice__detail">{detail}</span>}
+      <span className="choice-node__bridge" aria-hidden="true" />
+      <span className="choice-node__bar">
+        <span className="choice-node__copy">
+          <span className="choice-node__title">{title}</span>
+          {detail && <span className="choice-node__detail">{detail}</span>}
+        </span>
+        <span className="choice-node__check" aria-hidden="true">✓</span>
       </span>
-      <span className="setup-choice__check" aria-hidden="true">✓</span>
     </label>
   );
 }
@@ -108,53 +112,26 @@ export function Onboarding({
     'Проверим, с чего начать',
     'Сколько минут удобно заниматься?',
     'Когда тебе удобно заниматься?',
-    'Твой план готов'
+    'Говори увереннее'
   ];
 
   return (
     <main className="onboarding onboarding--flow" aria-labelledby="onboarding-title">
       <div className="onboarding__shell">
-        <header className="onboarding__hero">
-          <div className="onboarding__brand">
-            <div className="onboarding__brand-title">
-              <p className="wordmark">Lumen</p>
-            </div>
-            <span className="onboarding__step-badge">Шаг {step + 1} / 5</span>
-          </div>
-
-          {step === 0 && (
-            <div className="tilted-stack" aria-hidden="true">
-              <div className="tilted-pill tilted-pill--1">
-                <span className="tilted-pill__left">
-                  <span className="tilted-pill__dot">01</span>
-                  <span>Кофе в Берлине</span>
-                </span>
-                <span className="tilted-pill__tag">2 мин</span>
-              </div>
-              <div className="tilted-pill tilted-pill--2">
-                <span className="tilted-pill__left">
-                  <span className="tilted-pill__dot">02</span>
-                  <span>Ранний заезд в отель</span>
-                </span>
-                <span className="tilted-pill__tag">A2–B1</span>
-              </div>
-              <div className="tilted-pill tilted-pill--3">
-                <span className="tilted-pill__left">
-                  <span className="tilted-pill__dot">03</span>
-                  <span>Живая практика речи</span>
-                </span>
-                <span className="tilted-pill__tag">Голос</span>
-              </div>
-            </div>
+        <header className="onboarding__topbar">
+          {step > 0 ? (
+            <button
+              className="circle-btn"
+              type="button"
+              onClick={() => setStep((current) => Math.max(0, current - 1))}
+              aria-label="Назад"
+            >
+              <Icon name="arrow-left" />
+            </button>
+          ) : (
+            <span className="onboarding__brand-pill">Lumen · EN</span>
           )}
-        </header>
-
-        <div className="seam-emblem" aria-hidden="true">
-          <Icon name="sparkle" />
-        </div>
-
-        <section className="onboarding__sheet" aria-live="polite" aria-atomic="false">
-          <div className="pill-stepper" aria-label={`Шаг ${step + 1} из 5`}>
+          <div className="onboarding__track" aria-label={'Шаг ' + (step + 1) + ' из 5'}>
             {stepTitles.map((title, index) => (
               <span
                 key={title}
@@ -162,21 +139,20 @@ export function Onboarding({
               />
             ))}
           </div>
+          <span className="onboarding__brand-pill">{step + 1}/5</span>
+        </header>
 
+        <section className="setup-step" aria-live="polite" aria-atomic="false">
           {step === 0 && (
-            <div className="setup-step">
-              <div className="setup-language">
-                <span>Язык</span>
-                <strong>Английский</strong>
-              </div>
-              <div className="section-heading">
+            <>
+              <div>
                 <h1 id="onboarding-title">{stepTitles[0]}</h1>
-                <p className="setup-lede">Подберём короткие диалоги под твои реальные задачи.</p>
+                <p className="setup-lede">Выбери тему — соберём короткие диалоги под твои задачи.</p>
               </div>
-              <fieldset className="setup-list">
+              <fieldset className="choice-deck">
                 <legend className="sr-only">Выбери цель изучения</legend>
                 {GOALS.map((item) => (
-                  <ChoiceCard
+                  <ConnectedChoice
                     key={item.id}
                     name="goal"
                     value={item.id}
@@ -188,20 +164,19 @@ export function Onboarding({
                   />
                 ))}
               </fieldset>
-            </div>
+            </>
           )}
 
           {step === 1 && (
-            <div className="setup-step">
-              <div className="section-heading">
-                <p className="eyebrow">Небольшой вопрос</p>
+            <>
+              <div>
                 <h1 id="onboarding-title">{stepTitles[1]}</h1>
                 <p className="setup-lede">Что значит фраза “Could you say that again?”</p>
               </div>
-              <fieldset className="setup-list">
+              <fieldset className="choice-deck">
                 <legend className="sr-only">Выбери перевод фразы</legend>
                 {PLACEMENT_OPTIONS.map((item, index) => (
-                  <ChoiceCard
+                  <ConnectedChoice
                     key={item.id}
                     name="placement"
                     value={item.id}
@@ -213,46 +188,43 @@ export function Onboarding({
                   />
                 ))}
               </fieldset>
-              <p className="setup-note">Это не экзамен — просто подсказка для комфортного старта.</p>
-            </div>
+            </>
           )}
 
           {step === 2 && (
-            <div className="setup-step">
-              <div className="section-heading">
-                <p className="eyebrow">Посильный ритм</p>
+            <>
+              <div>
                 <h1 id="onboarding-title">{stepTitles[2]}</h1>
-                <p className="setup-lede">Цель всегда можно изменить позже.</p>
+                <p className="setup-lede">Комфортный ритм на каждый день. Позже легко изменить.</p>
               </div>
-              <fieldset className="setup-list">
+              <fieldset className="choice-deck">
                 <legend className="sr-only">Ежедневная цель</legend>
                 {DAILY_GOALS.map((item) => (
-                  <ChoiceCard
+                  <ConnectedChoice
                     key={item.value}
                     name="daily-goal"
                     value={String(item.value)}
                     checked={dailyGoal === item.value}
                     onChange={() => setDailyGoal(item.value)}
-                    title={`${item.value} минут в день`}
+                    title={item.value + ' минут в день'}
                     detail={item.detail}
                     marker={String(item.value)}
                   />
                 ))}
               </fieldset>
-            </div>
+            </>
           )}
 
           {step === 3 && (
-            <div className="setup-step">
-              <div className="section-heading">
-                <p className="eyebrow">Твой распорядок</p>
+            <>
+              <div>
                 <h1 id="onboarding-title">{stepTitles[3]}</h1>
-                <p className="setup-lede">Выбери удобное время или пропусти этот шаг.</p>
+                <p className="setup-lede">Зафиксируем удобный слот в твоём плане.</p>
               </div>
-              <fieldset className="setup-list">
+              <fieldset className="choice-deck">
                 <legend className="sr-only">Предпочтительное время занятия</legend>
                 {REMINDERS.map((item) => (
-                  <ChoiceCard
+                  <ConnectedChoice
                     key={item.value}
                     name="reminder"
                     value={item.value}
@@ -272,48 +244,52 @@ export function Onboarding({
                   />
                 ))}
               </fieldset>
-            </div>
+            </>
           )}
 
           {step === 4 && (
-            <div className="setup-step">
-              <div className="section-heading">
-                <p className="eyebrow">Можно начать в своём темпе</p>
-                <h1 id="onboarding-title">{stepTitles[4]}</h1>
+            <>
+              <div className="hero-frame">
+                <Illustration name="hero" />
+              </div>
+              <div>
+                <h1 id="onboarding-title">
+                  Говори <span className="inline-badge">✦ Lumen</span> в своём темпе
+                </h1>
                 <p className="setup-lede">Первый диалог займёт около двух минут.</p>
               </div>
               <dl className="plan-summary surface">
-                <div><dt>Язык</dt><dd>Английский</dd></div>
                 <div><dt>Цель</dt><dd>{selectedGoal?.title ?? 'Путешествия'}</dd></div>
                 <div><dt>Старт</dt><dd>{level === 'familiar' ? 'Знаком(а) с основами' : 'С простого'}</dd></div>
-                <div><dt>Каждый день</dt><dd>{dailyGoal} минут</dd></div>
+                <div><dt>Ритм</dt><dd>{dailyGoal} минут в день</dd></div>
                 <div><dt>Время</dt><dd>{REMINDERS.find((item) => item.value === reminder)?.title ?? 'Без напоминаний'}</dd></div>
               </dl>
-              <p className="setup-note">Напоминания сохраняются в плане; уведомления появятся после подключения бота.</p>
-            </div>
+            </>
           )}
+        </section>
 
-          <footer className={`onboarding__actions${step > 0 ? ' onboarding__actions--back' : ''}`}>
-            {step > 0 && (
-              <button
-                className="button button--quiet"
-                type="button"
-                onClick={() => setStep((current) => Math.max(0, current - 1))}
-              >
-                Назад
+        <footer className="onboarding__actions">
+          {step === 4 ? (
+            <div className="split-cta">
+              <button className="button button--coral" type="button" onClick={continueFlow}>
+                Начать первый урок
               </button>
-            )}
+              <button className="split-cta__arrow" type="button" onClick={continueFlow} aria-label="Начать">
+                <Icon name="arrow-right" />
+              </button>
+            </div>
+          ) : (
             <button
-              className="button button--ink"
+              className="button button--primary button--main"
               type="button"
               onClick={continueFlow}
               disabled={!canContinue}
             >
-              {step === 4 ? 'Начать первый урок' : 'Продолжить'}
+              Продолжить
             </button>
-          </footer>
-          {step < 4 && <p className="onboarding__privacy">Настройки можно изменить в любой момент.</p>}
-        </section>
+          )}
+        </footer>
+        {step < 4 && <p className="onboarding__privacy">Настройки можно изменить в любой момент.</p>}
       </div>
     </main>
   );
