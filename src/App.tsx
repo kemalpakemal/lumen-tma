@@ -323,7 +323,7 @@ function App() {
   return (
     <div className="app-root app-root--first-pass">
       <div className="app-container">
-        <main className="main-content">
+        <main className={`main-content${screen === 'lesson' ? ' main-content--lesson' : ''}`}>
           {screen === 'home' && (
             <HomeScreen
               firstName={firstName}
@@ -364,7 +364,7 @@ function App() {
           {screen === 'progress' && <ProgressScreen stats={stats} />}
           {screen === 'partners' && <PartnersScreen />}
         </main>
-        {screen !== 'lesson' && <TabBar selected={selectedTab} onSelect={navigate} />}
+        <TabBar selected={selectedTab} onSelect={navigate} />
       </div>
     </div>
   );

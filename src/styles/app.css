@@ -2705,9 +2705,16 @@ html {
 }
 
 .lesson-screen--focus {
-  min-height: calc(100dvh - 112px - env(safe-area-inset-top));
+  min-height: 0;
+  flex: 1;
   gap: 16px;
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-bottom: 12px;
+}
+
+.main-content--lesson {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
 }
 
 .lesson-screen--focus .lesson-topbar {
