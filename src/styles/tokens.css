@@ -3,49 +3,49 @@
   color-scheme: light;
 
   /* Surfaces and text */
-  --bg-canvas: #F5F5F7;
+  --bg-canvas: #F7F8F6;
   --bg-card: #FFFFFF;
-  --bg-subtle: #EEEEF2;
-  --bg-tip: #F1F0FC;
-  --bg-option-correct: #EAF8EE;
-  --bg-option-error: #FFF1F0;
-  --text-primary: #1D1D1F;
-  --text-secondary: #6E6E73;
-  --text-tertiary: #6E6E73;
+  --bg-subtle: #F0F2EF;
+  --bg-tip: #F3F5F2;
+  --bg-option-correct: #EDF5EF;
+  --bg-option-error: #FBF1EF;
+  --text-primary: #222B27;
+  --text-secondary: #626C67;
+  --text-tertiary: #6D7772;
   --text-on-primary: #FFFFFF;
-  --text-on-accent: #1D1D1F;
-  --text-on-error: #C41E16;
-  --text-on-success-hover: #1D1D1F;
+  --text-on-accent: #FFFFFF;
+  --text-on-error: #9B453A;
+  --text-on-success-hover: #FFFFFF;
 
   /* Brand action, progress, and semantic accents */
-  --accent-primary: #5856D6;
-  --accent-primary-ink: #5856D6;
-  --accent-primary-hover: #4B49C7;
-  --accent-success: #34C759;
-  --accent-success-ink: #1F7A38;
-  --accent-success-hover: #2DAE4D;
-  --accent-success-glow: rgba(52, 199, 89, 0.18);
-  --accent-dopamine: #FF9500;
-  --accent-dopamine-ink: #8F5200;
-  --accent-dopamine-glow: rgba(255, 149, 0, 0.16);
-  --accent-reward: #FFCC00;
-  --accent-reward-ink: #7A5700;
-  --accent-social: #FF5C8A;
-  --accent-social-ink: #B42350;
-  --accent-heart: #C41E16;
-  --accent-mentor: #5856D6;
-  --accent-mentor-ink: #5856D6;
-  --accent-soft-error: #FFF2F0;
-  --accent-soft-error-ink: #C41E16;
+  --accent-primary: #2A6756;
+  --accent-primary-ink: #2A6756;
+  --accent-primary-hover: #215345;
+  --accent-success: #2F7056;
+  --accent-success-ink: #2F7056;
+  --accent-success-hover: #275D48;
+  --accent-success-glow: rgba(47, 112, 86, 0.12);
+  --accent-dopamine: #C68A3D;
+  --accent-dopamine-ink: #855C24;
+  --accent-dopamine-glow: rgba(198, 138, 61, 0.12);
+  --accent-reward: #C8A752;
+  --accent-reward-ink: #785F20;
+  --accent-social: #637F86;
+  --accent-social-ink: #536F76;
+  --accent-heart: #B9524B;
+  --accent-mentor: #2A6756;
+  --accent-mentor-ink: #2A6756;
+  --accent-soft-error: #FBF1EF;
+  --accent-soft-error-ink: #9B453A;
 
   /* Related surfaces and controls */
-  --bg-amber-soft: #FFF3E0;
-  --border-amber: rgba(143, 82, 0, 0.24);
-  --bg-partner-avatar: #FCEAF0;
-  --text-partner-avatar: #B42350;
-  --border-subtle: #DCDDE2;
-  --shadow-card: 0 8px 26px rgba(29, 29, 31, 0.06);
-  --glass-surface: rgba(255, 255, 255, 0.82);
+  --bg-amber-soft: #FAF4E9;
+  --border-amber: rgba(133, 92, 36, 0.18);
+  --bg-partner-avatar: #F1F3F1;
+  --text-partner-avatar: #526C61;
+  --border-subtle: #E2E6E3;
+  --shadow-card: 0 4px 16px rgba(34, 43, 39, 0.045);
+  --glass-surface: rgba(255, 255, 255, 0.92);
 
   /* Type, spacing, shape, and motion */
   --font-family-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Segoe UI", sans-serif;
@@ -63,9 +63,9 @@
   --space-4: 32px;
   --space-5: 40px;
   --space-6: 48px;
-  --radius-control: 16px;
-  --radius-card: 24px;
-  --radius-sheet: 28px;
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-sheet: 24px;
   --radius-pill: 999px;
   --target-size-min: 44px;
   --motion-feedback: 160ms ease-out;
@@ -76,49 +76,49 @@
   color-scheme: dark;
 
   /* Surfaces and text */
-  --bg-canvas: #000000;
-  --bg-card: #1C1C1E;
-  --bg-subtle: #2C2C2E;
-  --bg-tip: #242334;
-  --bg-option-correct: #1F3327;
-  --bg-option-error: #3A1D1B;
-  --text-primary: #F5F5F7;
-  --text-secondary: #A1A1A6;
-  --text-tertiary: #A1A1A6;
+  --bg-canvas: #111714;
+  --bg-card: #1B2420;
+  --bg-subtle: #26312C;
+  --bg-tip: #202A25;
+  --bg-option-correct: #1E3025;
+  --bg-option-error: #382320;
+  --text-primary: #F2F5F2;
+  --text-secondary: #B0BBB4;
+  --text-tertiary: #AAB4AE;
   --text-on-primary: #FFFFFF;
-  --text-on-accent: #1D1D1F;
-  --text-on-error: #FF453A;
-  --text-on-success-hover: #1D1D1F;
+  --text-on-accent: #FFFFFF;
+  --text-on-error: #FFB4A8;
+  --text-on-success-hover: #FFFFFF;
 
   /* Brand action, progress, and semantic accents */
-  --accent-primary: #5E5CE6;
-  --accent-primary-ink: #A7A5FF;
-  --accent-primary-hover: #5150D5;
-  --accent-success: #30D158;
-  --accent-success-ink: #30D158;
-  --accent-success-hover: #3BE26A;
-  --accent-success-glow: rgba(48, 209, 88, 0.2);
-  --accent-dopamine: #FF9F0A;
-  --accent-dopamine-ink: #FF9F0A;
-  --accent-dopamine-glow: rgba(255, 159, 10, 0.18);
-  --accent-reward: #FFD60A;
-  --accent-reward-ink: #FFD60A;
-  --accent-social: #FF6B97;
-  --accent-social-ink: #FF6B97;
-  --accent-heart: #FF453A;
-  --accent-mentor: #A7A5FF;
-  --accent-mentor-ink: #A7A5FF;
-  --accent-soft-error: #3A1B19;
-  --accent-soft-error-ink: #FF453A;
+  --accent-primary: #326F59;
+  --accent-primary-ink: #9AD3B6;
+  --accent-primary-hover: #408568;
+  --accent-success: #347455;
+  --accent-success-ink: #89C7A4;
+  --accent-success-hover: #418B63;
+  --accent-success-glow: rgba(52, 116, 85, 0.18);
+  --accent-dopamine: #E1A14B;
+  --accent-dopamine-ink: #E7B970;
+  --accent-dopamine-glow: rgba(225, 161, 75, 0.14);
+  --accent-reward: #E5C46A;
+  --accent-reward-ink: #E5C46A;
+  --accent-social: #91B2BA;
+  --accent-social-ink: #91B2BA;
+  --accent-heart: #FF8278;
+  --accent-mentor: #A0D4BA;
+  --accent-mentor-ink: #A0D4BA;
+  --accent-soft-error: #382320;
+  --accent-soft-error-ink: #FF9C90;
 
   /* Related surfaces and controls */
-  --bg-amber-soft: #2E2417;
-  --border-amber: rgba(255, 159, 10, 0.32);
-  --bg-partner-avatar: #30202A;
-  --text-partner-avatar: #FF9EBB;
-  --border-subtle: rgba(235, 235, 245, 0.14);
-  --shadow-card: 0 10px 32px rgba(0, 0, 0, 0.34);
-  --glass-surface: rgba(28, 28, 30, 0.82);
+  --bg-amber-soft: #342919;
+  --border-amber: rgba(225, 161, 75, 0.24);
+  --bg-partner-avatar: #26332D;
+  --text-partner-avatar: #B3D4C1;
+  --border-subtle: rgba(230, 239, 233, 0.12);
+  --shadow-card: 0 8px 26px rgba(0, 0, 0, 0.24);
+  --glass-surface: rgba(27, 36, 32, 0.92);
 }
 
 @media (prefers-reduced-motion: reduce) {

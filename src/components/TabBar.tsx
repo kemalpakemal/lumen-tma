@@ -4,7 +4,7 @@ const TABS: { id: AppTab; label: string }[] = [
   { id: 'home', label: 'Путь' },
   { id: 'lesson', label: 'Практика' },
   { id: 'progress', label: 'Прогресс' },
-  { id: 'partners', label: 'Люди' }
+  { id: 'partners', label: 'Партнёры' }
 ];
 
 function TabGlyph({ name }: { name: AppTab }) {
