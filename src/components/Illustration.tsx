@@ -87,7 +87,7 @@ export function Illustration({ name }: { name: IllustrationName }) {
       <rect x="26" y="24" width="168" height="102" rx="26" fill="#FFFFFF" stroke="#121213" />
       <path
         d="M52 52h58a12 12 0 0 1 12 12v10a12 12 0 0 1-12 12H66l-10 9v-9h-4a12 12 0 0 1-12-12V64a12 12 0 0 1 12-12Z"
-        fill="#FAD4E4"
+        fill="#E3EAD8"
       />
       <path
         d="M110 74h58a12 12 0 0 1 12 12v10a12 12 0 0 1-12 12h-4v9l-10-9h-44a12 12 0 0 1-12-12V86a12 12 0 0 1 12-12Z"

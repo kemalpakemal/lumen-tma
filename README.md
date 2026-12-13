@@ -1,21 +1,20 @@
-# Lumen
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-**Заговорите увереннее в обычных жизненных ситуациях.**
+# Run and deploy your AI Studio app
 
-Lumen — мини-приложение Telegram для практики разговорного английского. Здесь вы тренируетесь на коротких диалогах из жизни: заказать кофе, заселиться в отель, вежливо задать нужный вопрос. Выберите ответ, разберите полезную фразу и двигайтесь дальше — шаг за шагом и в своём темпе.
+This contains everything you need to run your app locally.
 
-Выберите цель и комфортный темп занятий. Lumen отмечает завершённые уроки и прогресс, чтобы было видно, как короткая регулярная практика складывается в результат.
+View your app in AI Studio: https://ai.studio/apps/0110e7bc-5233-4fc3-9335-d3d57b0962f5
 
-## Что умеет Lumen
+## Run Locally
 
-- Проводит через короткое знакомство с приложением и помогает выбрать цель и уровень.
-- Предлагает разговорные сценарии с полезными фразами, вариантами ответа и понятными подсказками.
-- Показывает прогресс, завершённые уроки, серию занятий и заработанные XP.
-- Поддерживает озвучивание фраз и, если это умеет браузер, распознавание речи.
-- Подстраивает светлую и тёмную тему под настройки Telegram.
-- Работает на мобильных экранах и поддерживает управление с клавиатуры.
+**Prerequisites:**  Node.js
 
-## Где открыть Lumen
 
-- [Перейти к Telegram-боту Lumen](https://t.me/lumenlanguage_bot)
-- [Открыть Mini App](https://kemalpakemal.github.io/lumen-tma/)
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

@@ -81,7 +81,7 @@ export function LessonScreen({
 
       <div className="dialog-stage">
         <div className="dialog-meta">
-          <span>{lesson.title} · {lesson.level}</span>
+          <span>{lesson.title}</span>
           <span>Шаг {stepIndex + 1}/{lesson.steps.length} · {russianMinuteCount(lesson.durationSec)}</span>
         </div>
 

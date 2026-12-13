@@ -7,7 +7,7 @@
   --bg-card: #1D1E1D;
   --bg-subtle: #2A2B2A;
   --bg-pill-idle: #2A2B2A;
-  --bg-tip: #FAD4E4;
+  --bg-tip: #E3EAD8;
   --bg-option-correct: #DCF88D;
   --bg-option-error: #3E2220;
 
@@ -26,7 +26,8 @@
   --accent-coral: #EF5E4B;
   --accent-coral-hover: #F57362;
   --accent-yellow: #FAD05A;
-  --accent-pink: #FAD4E4;
+  --accent-sky: #E3EAD8;
+  --accent-sage: #E3EAD8;
   --accent-mint: #B4F5EB;
   --accent-lavender: #DDD3FD;
   --accent-indigo: #766EFF;
@@ -40,6 +41,7 @@
   /* Borders, glass & shadows */
   --border-subtle: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.18);
+  --track-done: rgba(220, 248, 141, 0.42);
   --pattern-dot: rgba(255, 255, 255, 0.035);
   --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.36);
   --shadow-deck: 0 -10px 24px rgba(0, 0, 0, 0.45);
@@ -63,7 +65,7 @@
   --bg-card: #FFFFFF;
   --bg-subtle: #E1E5DD;
   --bg-pill-idle: #E5E8E1;
-  --bg-tip: #FAD4E4;
+  --bg-tip: #E3EAD8;
   --bg-option-correct: #DCF88D;
   --bg-option-error: #FFD9D4;
 
@@ -82,7 +84,8 @@
   --accent-coral: #EF5E4B;
   --accent-coral-hover: #F27261;
   --accent-yellow: #FAD05A;
-  --accent-pink: #FAD4E4;
+  --accent-sky: #E3EAD8;
+  --accent-sage: #E3EAD8;
   --accent-mint: #B4F5EB;
   --accent-lavender: #DDD3FD;
   --accent-indigo: #766EFF;
@@ -96,6 +99,7 @@
   /* Borders, glass & shadows */
   --border-subtle: rgba(18, 18, 19, 0.11);
   --border-strong: rgba(18, 18, 19, 0.18);
+  --track-done: #9EBC4F;
   --pattern-dot: rgba(18, 18, 19, 0.045);
   --shadow-card: 0 10px 26px rgba(18, 18, 19, 0.08);
   --shadow-deck: 0 -6px 18px rgba(18, 18, 19, 0.11);

@@ -32,13 +32,42 @@ export function ProgressScreen({ stats }: { stats: LocalStats }) {
     title: string;
     detail: string;
     earned: boolean;
+    progressLabel: string;
     artIcon: ArtworkIconName;
     tone: CardTone;
   }[] = [
-    { title: 'Первый диалог', detail: 'Начало положено', earned: stats.completedLessonIds.length > 0, artIcon: 'sparkle', tone: 'pink' },
-    { title: '100 XP', detail: 'За точные ответы', earned: stats.xp >= 100, artIcon: 'bolt', tone: 'lime' },
-    { title: 'Три дня подряд', detail: 'Ритм в привычку', earned: stats.streak >= 3, artIcon: 'flame', tone: 'yellow' },
-    { title: 'Неделя практики', detail: '7 дней движения', earned: stats.streak >= 7, artIcon: 'sun', tone: 'mint' }
+    {
+      title: 'Первый диалог',
+      detail: 'Начало положено',
+      earned: stats.completedLessonIds.length > 0,
+      progressLabel: Math.min(stats.completedLessonIds.length, 1) + '/1',
+      artIcon: 'sparkle',
+      tone: 'pink'
+    },
+    {
+      title: '100 XP',
+      detail: 'За точные ответы',
+      earned: stats.xp >= 100,
+      progressLabel: Math.min(stats.xp, 100) + '/100',
+      artIcon: 'bolt',
+      tone: 'lime'
+    },
+    {
+      title: 'Три дня подряд',
+      detail: 'Ритм в привычку',
+      earned: stats.streak >= 3,
+      progressLabel: Math.min(stats.streak, 3) + '/3',
+      artIcon: 'flame',
+      tone: 'yellow'
+    },
+    {
+      title: 'Неделя практики',
+      detail: '7 дней движения',
+      earned: stats.streak >= 7,
+      progressLabel: Math.min(stats.streak, 7) + '/7',
+      artIcon: 'sun',
+      tone: 'mint'
+    }
   ];
 
   const xpStyle: CSSProperties & { '--xp-progress': string } = { '--xp-progress': xpProgress + '%' };
@@ -164,14 +193,16 @@ export function ProgressScreen({ stats }: { stats: LocalStats }) {
                   <ArtworkIcon name={achievement.artIcon} size={38} />
                 </span>
                 <span className="achievement-card__state" aria-hidden="true">
-                  {achievement.earned ? '✓' : '○'}
+                  {achievement.earned ? '✓' : achievement.progressLabel}
                 </span>
               </div>
               <div className="achievement-card__copy">
                 <strong>{achievement.title}</strong>
                 <span>{achievement.detail}</span>
               </div>
-              <span className="sr-only">{achievement.earned ? 'Получена' : 'Ещё впереди'}</span>
+              <span className="sr-only">
+                {achievement.earned ? 'Получена' : 'Прогресс ' + achievement.progressLabel}
+              </span>
             </li>
           ))}
         </ul>

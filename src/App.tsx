@@ -16,6 +16,7 @@ import { PartnersScreen } from './screens/PartnersScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
 import type { LocalStats } from './types/progress';
 import type { SpeechRecognitionLike } from './types/telegram';
+import { hapticImpact, hapticNotification, hapticSelection } from './utils/haptics';
 import {
   applyLessonCompletion,
   DAILY_GOAL_KEY,
@@ -241,17 +242,17 @@ function App() {
     if (option === step.correctOption && !awardedAnswerRef.current) {
       awardedAnswerRef.current = true;
       setStats((current) => ({ ...current, xp: current.xp + 25 }));
-      telegram?.HapticFeedback?.notificationOccurred('success');
+      hapticNotification('success', telegram);
     } else if (option !== step.correctOption) {
       setMistakes((current) => Math.min(3, current + 1));
-      telegram?.HapticFeedback?.notificationOccurred('error');
+      hapticNotification('error', telegram);
     }
   };
 
   const handleNext = useCallback(() => {
     if (!lesson || !step || !isCorrect || advanceLockRef.current) return;
     advanceLockRef.current = true;
-    telegram?.HapticFeedback?.impactOccurred('light');
+    hapticImpact('light', telegram);
     if (stepIndex + 1 < lesson.steps.length) {
       setStepIndex((current) => current + 1);
       setSelected(null);
@@ -260,6 +261,7 @@ function App() {
 
     const now = new Date();
     setStats((current) => applyLessonCompletion(current, lesson.id, lesson.durationSec, now));
+    hapticNotification('success', telegram);
     setScreen('complete');
   }, [isCorrect, lesson, step, stepIndex, telegram]);
 
@@ -298,7 +300,7 @@ function App() {
       setHeard(transcript);
       setHeardMatch(match);
       setMicMessage(null);
-      telegram?.HapticFeedback?.notificationOccurred(match >= 70 ? 'success' : 'warning');
+      hapticNotification(match >= 70 ? 'success' : 'warning', telegram);
     };
     recognition.onerror = () => {
       setMicMessage('Микрофон не открылся. Проверь разрешение и попробуй ещё раз.');
@@ -331,6 +333,7 @@ function App() {
   };
 
   const navigate = (tab: AppTab) => {
+    hapticSelection(telegram);
     if (tab === 'lesson') {
       if (lesson) setScreen('lesson');
       else startLesson(LESSONS[0].id);

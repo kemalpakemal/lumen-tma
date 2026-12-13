@@ -1,5 +1,6 @@
 import { Button as TelegramButton } from '@telegram-apps/telegram-ui';
 import { ArtworkIcon, SceneBanner } from '../components/AssetArt';
+import { OrbitLayer } from '../components/OrbitLayer';
 import type { LocalStats } from '../types/progress';
 import { russianDayCount } from '../utils/progress';
 
@@ -16,8 +17,11 @@ export function CompletionScreen({
 
   return (
     <section className="completion-screen surface" aria-labelledby="completion-title">
-      <div className="hero-frame hero-frame--full hero-frame--scene">
-        <SceneBanner scene={scene} />
+      <div className="orbital-wrap">
+        <OrbitLayer variant="celebrate" />
+        <div className="hero-frame hero-frame--full hero-frame--scene">
+          <SceneBanner scene={scene} />
+        </div>
       </div>
       <p className="eyebrow">Диалог завершён</p>
       <h1 id="completion-title">

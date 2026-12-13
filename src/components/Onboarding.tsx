@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { ArtworkIcon, SceneBanner, type ArtworkIconName } from './AssetArt';
+import { hapticImpact, hapticSelection } from '../utils/haptics';
+import { ArtworkIcon, type ArtworkIconName } from './AssetArt';
 import { Icon } from './Icon';
+import { OrbitLayer } from './OrbitLayer';
 
 export type LearningGoal = 'travel' | 'work' | 'small_talk';
 export type DailyGoalMinutes = 5 | 10 | 15;
@@ -14,10 +16,38 @@ export interface OnboardingPlan {
   level: PlacementLevel;
 }
 
-const GOALS: { id: LearningGoal; title: string; detail: string; artIcon: ArtworkIconName }[] = [
-  { id: 'travel', title: 'Путешествия', detail: 'Кафе, отели и дорога', artIcon: 'ticket' },
-  { id: 'work', title: 'Работа', detail: 'Встречи и повседневные задачи', artIcon: 'rocket' },
-  { id: 'small_talk', title: 'Разговоры', detail: 'Знакомства и общение', artIcon: 'chat' }
+const GOALS: {
+  id: LearningGoal;
+  title: string;
+  detail: string;
+  artIcon: ArtworkIconName;
+  sampleQuestion: string;
+  sampleReply: string;
+}[] = [
+  {
+    id: 'travel',
+    title: 'Путешествия',
+    detail: 'Кафе, отели и дорога',
+    artIcon: 'ticket',
+    sampleQuestion: '“Oat latte or regular milk?”',
+    sampleReply: '“An oat latte to go, please.”'
+  },
+  {
+    id: 'work',
+    title: 'Работа',
+    detail: 'Встречи и повседневные задачи',
+    artIcon: 'rocket',
+    sampleQuestion: '“Got a minute for a quick sync?”',
+    sampleReply: '“Sure, let’s walk through it.”'
+  },
+  {
+    id: 'small_talk',
+    title: 'Разговоры',
+    detail: 'Знакомства и общение',
+    artIcon: 'chat',
+    sampleQuestion: '“How’s your week going so far?”',
+    sampleReply: '“Pretty good! Just got back from a walk.”'
+  }
 ];
 
 const PLACEMENT_OPTIONS = [
@@ -102,6 +132,7 @@ export function Onboarding({
 
   function continueFlow() {
     if (!canContinue) return;
+    hapticImpact('light');
     if (step < 4) {
       setStep((current) => current + 1);
       return;
@@ -125,7 +156,10 @@ export function Onboarding({
             <button
               className="circle-btn"
               type="button"
-              onClick={() => setStep((current) => Math.max(0, current - 1))}
+              onClick={() => {
+                hapticSelection();
+                setStep((current) => Math.max(0, current - 1));
+              }}
               aria-label="Назад"
             >
               <Icon name="arrow-left" />
@@ -148,7 +182,7 @@ export function Onboarding({
           <span className="onboarding__brand-pill">{step + 1}/5</span>
         </header>
 
-        <section className="setup-step" aria-live="polite" aria-atomic="false">
+        <section key={step} className="setup-step setup-step--animated" aria-live="polite" aria-atomic="false">
           {step === 0 && (
             <>
               <div>
@@ -163,7 +197,10 @@ export function Onboarding({
                     name="goal"
                     value={item.id}
                     checked={goal === item.id}
-                    onChange={() => setGoal(item.id)}
+                    onChange={() => {
+                      hapticSelection();
+                      setGoal(item.id);
+                    }}
                     title={item.title}
                     detail={item.detail}
                     artIcon={item.artIcon}
@@ -187,7 +224,10 @@ export function Onboarding({
                     name="placement"
                     value={item.id}
                     checked={placementAnswer === item.id}
-                    onChange={() => setPlacementAnswer(item.id)}
+                    onChange={() => {
+                      hapticSelection();
+                      setPlacementAnswer(item.id);
+                    }}
                     title={item.title}
                     detail={item.detail}
                     marker={String.fromCharCode(65 + index)}
@@ -211,7 +251,10 @@ export function Onboarding({
                     name="daily-goal"
                     value={String(item.value)}
                     checked={dailyGoal === item.value}
-                    onChange={() => setDailyGoal(item.value)}
+                    onChange={() => {
+                      hapticSelection();
+                      setDailyGoal(item.value);
+                    }}
                     title={item.value + ' минут в день'}
                     detail={item.detail}
                     artIcon={item.artIcon}
@@ -235,7 +278,10 @@ export function Onboarding({
                     name="reminder"
                     value={item.value}
                     checked={reminder === item.value}
-                    onChange={() => setReminder(item.value)}
+                    onChange={() => {
+                      hapticSelection();
+                      setReminder(item.value);
+                    }}
                     title={item.title}
                     detail={item.detail}
                     artIcon={item.artIcon}
@@ -247,8 +293,25 @@ export function Onboarding({
 
           {step === 4 && (
             <>
-              <div className="hero-frame hero-frame--scene">
-                <SceneBanner scene="cafe" />
+              <div className="orbital-wrap">
+                <OrbitLayer variant="ready" />
+                <div className="hero-frame hero-frame--preview">
+                  <div className="plan-preview__head">
+                    <ArtworkIcon name={selectedGoal?.artIcon ?? 'chat'} size={42} />
+                    <div>
+                      <p className="eyebrow">Первый сценарий · {dailyGoal} мин</p>
+                      <p className="plan-preview__topic">{selectedGoal?.title ?? 'Разговоры'}</p>
+                    </div>
+                  </div>
+                  <div className="plan-preview__bubbles" aria-hidden="true">
+                    <div className="plan-preview__bubble plan-preview__bubble--in">
+                      {selectedGoal?.sampleQuestion ?? '“How’s your week going so far?”'}
+                    </div>
+                    <div className="plan-preview__bubble plan-preview__bubble--out">
+                      {selectedGoal?.sampleReply ?? '“Pretty good! Just got back from a walk.”'}
+                    </div>
+                  </div>
+                </div>
               </div>
               <div>
                 <h1 id="onboarding-title">
